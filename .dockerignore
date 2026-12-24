@@ -1,0 +1,10 @@
+node_modules
+data
+downloads
+release
+desktop
+test
+tools
+.git
+.github
+__pycache__

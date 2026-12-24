@@ -1,0 +1,20 @@
+{
+  "name": "dropzone-royale",
+  "version": "3.0.0",
+  "description": "A 3D battle royale with building, eleven modes, 14 maps, 25 guns, accounts, friends, a locker, a Battle Pass and private rooms.",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/world.test.js && node test/edit.test.js && node test/match.test.js && node test/modes.test.js && node test/online.test.js && node test/social.test.js",
+    "test:load": "node test/load.test.js",
+    "test:browser": "cd test && python3 ui.test.py && python3 invite.test.py && python3 accounts.test.py && python3 upgrade.test.py && python3 duel.test.py && python3 duel.test.py peer && python3 together.test.py && python3 together.test.py peer && python3 royale.test.py && python3 peer_duos.test.py"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

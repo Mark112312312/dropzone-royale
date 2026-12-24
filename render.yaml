@@ -1,0 +1,16 @@
+# One-click setup for render.com, as an alternative to Railway. A disk needs a paid Render plan.
+services:
+  - type: web
+    name: dropzone-royale
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "1"
+    disk:
+      name: players
+      mountPath: /data
+      sizeGB: 1
