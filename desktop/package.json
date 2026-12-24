@@ -1,0 +1,74 @@
+{
+  "name": "dropzone-royale-desktop",
+  "productName": "Dropzone Royale",
+  "version": "3.0.0",
+  "description": "Dropzone Royale: a 3D battle royale with building.",
+  "author": "Dropzone Royale",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "windows": "node copy-game.js && electron-builder --win --x64 --publish never",
+    "linux": "node copy-game.js && electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "gg.dropzone.royale",
+    "productName": "Dropzone Royale",
+    "directories": {
+      "output": "../release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.json",
+      "package.json",
+      "game/**/*"
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "DROPZONE-ROYALE-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dropzone Royale",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "portable": {
+      "artifactName": "DROPZONE-ROYALE-Portable.exe"
+    },
+    "linux": {
+      "target": "dir",
+      "category": "Game",
+      "icon": "build/icon.png"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Dropzone Royale</title>
+<meta name="claude:search" content="Dropzone Royale is a full 3D third-person battle royale game with building. Drop from a flying ship onto Kestrel Island, Desert Frontier, Frost Peak or Neon City, loot chests for 25 guns with working sights and scopes, build walls, floors, stairs and roofs, and edit each one tile by tile on a grid. Modes: Solo, Duos, Squads, Zero Build, Build Fights, Box Fights, Zone Wars, private 1v1 with a room code, practice stations for aim, recoil, sniping, building, editing and movement, and Creative. Players vote on the map. Locker with 28 outfits, 30 pickaxes, 27 emotes, gliders, wraps, banners and titles, a 100-tier Battle Pass, quests, an Item Shop with Drop Coins earned by playing, and a profile with achievements. Keybinds, sensitivity, graphics and gameplay settings are saved.">
+<link rel="preload" href="vendor/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="stage"></div>
+<div id="load"><div id="loadart"></div><div id="loadin"><p id="loadm"></p><h1 id="loadh">Dropzone Royale</h1><p id="loadd"></p><div class="bar"><i id="loadb"></i></div><p id="loadt" role="status">Starting</p><p id="loadtip"></p></div></div>
+
+<div id="menu" hidden>
+  <nav id="nav" aria-label="Main"></nav>
+  <button id="me" aria-label="Your profile"><img id="mban" alt=""><span id="mlv"></span><div class="bar"><i id="mxp"></i></div><span id="mco"></span></button>
+  <section id="pg-play" class="page"><div id="modes"></div><div id="side"></div>
+    <div id="go"><div class="row" id="pals"><div id="party"></div><claude-share hidden><button>Invite a friend by email</button></claude-share></div><div id="gobox"><label id="diffl">Rivals <select id="diff"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label><button id="play" class="go">Play</button></div></div></section>
+  <section id="pg-modes" class="page" hidden></section>
+  <section id="pg-room" class="page" hidden></section>
+  <section id="pg-locker" class="page" hidden></section>
+  <section id="pg-shop" class="page" hidden></section>
+  <section id="pg-pass" class="page" hidden></section>
+  <section id="pg-quests" class="page" hidden></section>
+  <section id="pg-friends" class="page" hidden></section>
+  <section id="pg-profile" class="page" hidden></section>
+  <section id="pg-settings" class="page" hidden></section>
+</div>
+
+<div id="vote" hidden></div>
+
+<div id="hud" hidden>
+  <div id="vig"></div><div id="hurt"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="dirs"></div><div id="nums"></div><div id="tags"></div>
+  <div id="tl"><div id="team"></div><div id="feed"></div></div>
+  <div id="tc"><canvas id="comp" width="520" height="40"></canvas><div id="score" hidden></div><div id="drill" hidden><b></b><span></span><i></i></div></div>
+  <div id="tr"><canvas id="mini" width="300" height="300"></canvas><div id="stormbar" hidden><i></i></div><div id="info"><span id="tm"></span><span id="al"></span><span id="ek"></span></div><div id="poi"></div><div id="fps" hidden></div></div>
+  <div id="bigt" role="status"><b></b><span></span></div><div id="elims"></div><div id="notes" role="status"></div>
+  <div id="tip" hidden><kbd></kbd><span></span></div>
+  <div id="pinf" hidden><b></b><span></span><div class="bar"><i></i></div></div>
+  <div id="edh" hidden><canvas width="120" height="120"></canvas><div><b></b><span></span><p></p></div></div>
+  <div id="prog" hidden><span></span><div class="bar"><i></i></div></div>
+  <div id="bl"><div class="stat sh"><i></i><b></b></div><div class="stat hp"><i></i><b></b></div><div class="stam"><i></i></div></div>
+  <div id="crouch" hidden><svg viewBox="0 0 34 42" width="34" height="42" aria-label="Crouching"><circle cx="17" cy="8" r="6.5" fill="#fff"/><path d="M8 18h13l6 9-5 3-5-6-1 7 6 3v7h-6v-4l-9-4z" fill="#fff"/></svg></div>
+  <div id="br"><div id="wname"></div><div id="mats"></div><div id="bld" hidden></div><div id="slots"></div></div><div id="ammo"><b></b><span></span><i></i><em></em></div>
+  <div id="spec" hidden><b></b><span></span></div><div id="gains"></div>
+</div>
+<div id="touch" hidden></div>
+<div id="wheel" hidden></div>
+<div id="panel" hidden></div>
+<div id="invites" role="status"></div>
+<div id="recon" hidden><b>Connection lost</b><span></span></div>
+<div id="dlg" hidden></div>
+<div id="toasts" role="status"></div>
+<div id="click" hidden>Click to play</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="shared/data.js"></script><script src="shared/cosmetics.js"></script><script src="shared/map.js"></script><script src="shared/maps2.js"></script><script src="shared/edit.js"></script><script src="shared/world.js"></script><script src="shared/sim.js"></script><script src="shared/bots.js"></script><script src="shared/drills.js"></script><script src="shared/meta.js"></script><script src="shared/hub.js"></script>
+<script src="js/gfx.js"></script><script src="js/models.js"></script><script src="js/wardrobe.js"></script><script src="js/emotes.js"></script><script src="js/anim.js"></script><script src="js/pieces.js"></script><script src="js/props2.js"></script><script src="js/view.js"></script><script src="js/fx.js"></script><script src="js/post.js"></script><script src="js/sights.js"></script><script src="js/audio.js"></script><script src="js/settings.js"></script><script src="js/net.js"></script><script src="js/voice.js"></script><script src="js/air.js"></script><script src="js/game.js"></script><script src="js/editor.js"></script><script src="js/hud.js"></script><script src="js/pictures.js"></script><script src="js/menu.js"></script><script src="js/lobby.js"></script><script src="js/input.js"></script><script src="js/main.js"></script>
+</body></html>

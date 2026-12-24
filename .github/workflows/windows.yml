@@ -1,0 +1,55 @@
+# Builds the Windows installer on a real Windows computer, installs it, plays a short test match against the real
+# server code, and puts the finished files on the Releases page. Runs on every change to main, and by hand.
+name: Windows build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Server tests
+        run: |
+          npm ci
+          npm test
+      - name: Build the installer
+        working-directory: desktop
+        run: |
+          npm ci
+          node node_modules/electron/install.js
+          npm run windows
+      - name: Install it, start it and play a test match
+        shell: pwsh
+        run: |
+          $env:DATA_DIR = "$env:RUNNER_TEMP\players"
+          $server = Start-Process node -ArgumentList 'server/index.js' -PassThru -NoNewWindow
+          Start-Sleep 4
+          Start-Process -Wait release\DROPZONE-ROYALE-Setup.exe -ArgumentList '/S'
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Dropzone Royale.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'The installer did not put the game on this computer' }
+          Write-Host "Installed at $($exe.FullName)"
+          $p = Start-Process $exe.FullName -ArgumentList "--selftest=$env:RUNNER_TEMP\result.json", '--server=http://localhost:3000' -PassThru
+          if (-not $p.WaitForExit(360000)) { $p.Kill(); throw 'The game did not finish its test' }
+          Get-Content "$env:RUNNER_TEMP\result.json"
+          Stop-Process $server
+          $r = Get-Content "$env:RUNNER_TEMP\result.json" | ConvertFrom-Json
+          if (-not $r.ok -or $r.mode -ne 'online') { throw 'The installed game did not pass its test' }
+      - name: Put it on the Releases page
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(node -p "require('./desktop/package.json').version")"
+          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "Dropzone Royale $v" --notes "Download DROPZONE-ROYALE-Setup.exe, open it, and play. The portable file runs without installing."
+          gh release upload "$v" release/DROPZONE-ROYALE-Setup.exe release/DROPZONE-ROYALE-Portable.exe --clobber

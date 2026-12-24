@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Dropzone Royale</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{overflow:auto;height:auto;min-height:100%}body{background:#0d161e url(img/map-island.jpg) center/cover fixed}
+main{min-height:100vh;display:grid;align-content:center;gap:18px;padding:32px max(6vw,20px);background:linear-gradient(90deg,#0b161ff2,#0b161fb0 55%,#0b161f20)}
+main>*{max-width:620px}h1{font-size:clamp(46px,9vw,92px)}.go{font-size:28px!important;min-height:68px!important;padding:0 40px!important;justify-self:start}ol{margin:0;padding-left:22px;display:grid;gap:8px}a:not(.go){color:#9fd6ff}
+</style></head><body>
+<main>
+<h1>Dropzone Royale</h1>
+<p>Build, edit and fight your friends in a 3D battle royale. Everyone plays on the same server, from any house.</p>
+<a class="go" id="get" hidden>Download for Windows</a>
+<p id="none" hidden>The Windows version is not on this server yet. The browser version below is the same game.</p>
+<div class="card"><h3 style="font-size:24px;margin-bottom:8px">Installing it</h3><ol>
+<li>Open the file you downloaded.</li>
+<li>Windows may say it protected your PC, because the installer has no paid publisher certificate. Only go on if a friend you trust sent you here: choose More info, then Run anyway.</li>
+<li>Follow the installer. The game opens by itself, and there is an icon on your desktop.</li>
+<li>Create an account in the game, then add your friend under Friends.</li></ol></div>
+<p><a href="/" id="web">Play in the browser instead</a>. It uses the same accounts, friends and room codes.</p>
+</main>
+<script src="js/download.js"></script>
+</body></html>

@@ -1,0 +1,2 @@
+// The download page asks this server whether it has a Windows installer to offer.
+(async () => { const a = document.getElementById('get'), none = document.getElementById('none'); let d = {}; try { d = await (await fetch('/download.json', { cache: 'no-store' })).json(); } catch (e) { console.warn('The download could not be checked:', e.message); } if (d.url) { a.href = d.url; if (d.size) a.textContent = `Download for Windows (${Math.round(d.size / 1048576)} MB)`; a.hidden = false; } else none.hidden = false; })();
