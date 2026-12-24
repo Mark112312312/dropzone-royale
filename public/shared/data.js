@@ -1,7 +1,7 @@
 // Game data shared by the server and the browser: weapons, items, cosmetics, tuning.
 (function (G) {
 const DZ = G.DZ = G.DZ || {};
-DZ.VERSION = '3.1.0'; DZ.NET = 4; /* NET changes when an old game and a new server could no longer understand each other */
+DZ.VERSION = '3.2.0'; DZ.NET = 4; /* NET changes when an old game and a new server could no longer understand each other */
 
 /* ---- maths ---- */
 DZ.clamp = (v, a, b) => v < a ? a : v > b ? b : v;

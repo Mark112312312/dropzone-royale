@@ -2,6 +2,33 @@
 
 Ticked means it was built, run and tested. What was not tested is listed at the end.
 
+## Version 3.2: graphics, Escape menu and controllers
+
+Graphics
+- [x] Sun with two layers of soft shadow, ambient occlusion, sun rays, fog that takes on the colour of the light, grading, glow
+- [x] Ground with grass, earth, sand, rock and asphalt that blend into each other, grass and flowers that bend in the wind and under your feet
+- [x] Trees with leaves and boughs, rocks, cliffs, water with depth, foam, waves and a mirror, clouds
+- [x] Houses with sills, shutters, trim, gutters, roof ridges and railings; cars, vans, buses, palms and furniture with real shapes
+- [x] All 28 outfits on a new body: shaped torso and limbs, faces with eyes, hands with fingers, cloth, leather, skin and metal. No new outfits
+- [x] All 25 guns rebuilt: receivers, triggers, ports, magazines, stocks, moving pumps, slides and bolts, hands in first person
+- [x] Muzzle flames, flying tracers, sparks, dust and bullet marks
+- [x] Settings: Low to Epic, 4K, render scale, dynamic resolution, textures, grass, effects, FXAA and MSAA, shadows, ambient occlusion, reflections, rays, glow, motion blur. Each one checked for its effect by `test/graphics.test.py`
+- [x] Far figures, guns, grass and trees use fewer triangles; everything a match needs is built while it loads
+
+Escape menu
+- [x] Resume, Settings, Return to Lobby, Exit Game. Real matches ask first. Exit closes the app, or leaves the server and shows a title screen in a browser
+
+Controllers
+- [x] Detection, reconnecting, switching by last input, Xbox, PlayStation and Switch pictures
+- [x] Builder Pro, Combat Pro, own buttons, press and hold, clash warnings, saved
+- [x] Speeds, boost, ramp, dampening, dead zones, curves, building and editing multipliers
+- [x] Aim assist with line of sight, off for the mouse; vibration
+- [x] Building, editing, emote wheel, inventory, map, every menu, and a keyboard on the screen
+- [ ] **A real controller.** All of this was tested with a simulated one. Xbox, PlayStation and Switch controllers, by cable and Bluetooth, still have to be tried by hand
+
+## Version 3.1.1: version mismatch
+- [x] Official server built in, old saved addresses thrown away, pages reload themselves after an update, the app opens the server's version when they differ
+
 ## Version 3.1: multiplayer repair and building overhaul
 
 Multiplayer
@@ -11,8 +38,7 @@ Multiplayer
 - [x] Different messages for: no internet, server not answering, your version is too old, the server is older than the game
 - [x] Server and game compare their protocol number before anything else
 - [x] The server listens on 0.0.0.0 and the host's PORT, and `/health` answers with version and protocol
-- [ ] **Server online on Railway.** Project, service, disk, variables and address exist. The code still has to reach the GitHub repository (see the end)
-- [ ] **Two players through Railway.** Not possible before the step above
+- [x] Server online on Railway, connected to the GitHub repository
 
 Building
 - [x] Blueprint that glides from place to place, blue when it fits, red when it does not, changes piece in the same frame
@@ -85,8 +111,7 @@ Version 1 (kept): menus, locker, shop, season, challenges, friends, profile, acc
 
 ## Not done or not proven
 
-- [ ] The server is not online yet. The Railway project exists, but it needs this code from the GitHub repository `Mark112312312/dropzone-royale`, and that is still empty because Claude's GitHub app has no permission to write to it
-- [ ] There is no download link yet, for the same reason
+- [ ] The Railway service has no volume, so accounts are lost with every new version. See docs/PUT-IT-ONLINE.md
 - [ ] The installed Windows game has not been seen running on a real Windows computer. The installer was run here under Wine and put everything in place, but Wine cannot draw the game. The same app code was tested on Linux. The GitHub workflow tests it on real Windows
 - [ ] The installer is not signed, so Windows shows a warning the first time
 - [ ] Payments were tested with made-up Stripe messages, never against Stripe itself
@@ -95,4 +120,4 @@ Version 1 (kept): menus, locker, shop, season, challenges, friends, profile, acc
 - [ ] No reset by email. The recovery code is the only way back in
 - [ ] Voice chat has no relay server, so it can fail between strict networks
 - [ ] Touch controls work but aiming and editing are much harder than with a mouse
-- [ ] No controller support, replays, attachments, vehicles or ranked play
+- [ ] No replays, attachments, vehicles to drive or ranked play

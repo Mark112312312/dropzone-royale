@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for n in ['Ann', 'Ben']:
         c = shared or b.new_context(viewport={'width': 480, 'height': 300})
         if not PEER: c.add_init_script(CFG)
-        g = page(b, ctx=c, offline=PEER); ready(g); g.evaluate("n=>{X.freeLook=true;document.getElementById('stage').requestPointerLock=()=>Promise.reject({name:'off'});X.resize=()=>{X.ren.setPixelRatio(1);X.ren.setSize(80,50,false)};X.resize();X.net.home.send({m:'name',name:n})}", n); pages.append(g)
+        g = page(b, ctx=c, claude=PEER); ready(g); g.evaluate("n=>{X.freeLook=true;document.getElementById('stage').requestPointerLock=()=>Promise.reject({name:'off'});X.resize=()=>{X.ren.setPixelRatio(1);X.ren.setSize(80,50,false)};X.resize();X.net.home.send({m:'name',name:n})}", n); pages.append(g)
     A, B = pages; both = lambda js: [g.evaluate(js) for g in pages]; A.wait_for_timeout(700)
     A.evaluate("()=>X.net.play.send({m:'room',op:'create',mode:'buildfight'})"); A.wait_for_function('X.room'); code = A.evaluate('X.room.code'); B.wait_for_timeout(700); B.evaluate("c=>X.menu.join(c)", code); B.wait_for_function('X.room&&X.room.mem.length===2', timeout=15000); ok('two friends in one room', True)
     for mode, how in [('buildfight', 'vote'), ('boxfight', 'random'), ('zonewars', 'glacier'), ('zero', 'desert'), ('squads', 'city')]:
@@ -26,7 +26,9 @@ with sync_playwright() as p:
             i = r[0][0]; B.evaluate("i=>X.game.act({a:'edit',id:i,mask:15,dir:0})", i); B.wait_for_timeout(600); ok('Ben cannot edit what Ann built', both(f"X.game.w.pieces.get({i}).mask") == [9, 9], both(f"X.game.w.pieces.get({i}).mask"))
         else:
             if mode in ('boxfight', 'zonewars'): A.wait_for_function("X.game.phase==='fight'", timeout=30000)
-            A.evaluate("()=>{X.game.held={forward:true}}"); A.wait_for_timeout(900); A.evaluate("()=>{X.game.held={}}"); A.wait_for_timeout(700); d = B.evaluate("(()=>{const G=X.game,p=[...G.players.values()].find(q=>q.name==='Ann');return [p.a.x,p.a.z,p.vis]})()"); a = A.evaluate("[X.game.me.x,X.game.me.z]"); ok(f'{mode}: Ben sees Ann move', not d[2] or abs(d[0] - a[0]) + abs(d[1] - a[1]) < 1.2, (d, a))
+            A.evaluate("()=>{X.game.held={forward:true}}"); A.wait_for_timeout(900); A.evaluate("()=>{X.game.held={}}"); A.wait_for_timeout(700); see = lambda: (B.evaluate("(()=>{const G=X.game,p=[...G.players.values()].find(q=>q.name==='Ann');return [p.a.x,p.a.z,p.vis]})()"), A.evaluate("[X.game.me.x,X.game.me.z]")); d, a = see()
+            if d[2] and abs(d[0] - a[0]) + abs(d[1] - a[1]) >= 1.2: A.wait_for_timeout(1500); d, a = see() # everybody may have boarded the dropship between the two looks
+            ok(f'{mode}: Ben sees Ann move', not d[2] or abs(d[0] - a[0]) + abs(d[1] - a[1]) < 1.2, (d, a))
         for g in pages: g.evaluate("()=>X.main.leave()")
         for g in pages: g.wait_for_function('!X.game', timeout=60000)
         A.wait_for_timeout(900); n = both('X.room&&X.room.mem.length'); ok(f'{mode}: back in the room together', n == [2, 2], n)

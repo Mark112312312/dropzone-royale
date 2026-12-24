@@ -1,32 +1,33 @@
-# Put the game online, step by step
+# Your server and how to update it
 
-The Railway project `dropzone-royale`, its service, its disk and its web address already exist. Only the code is missing there. It gets there through GitHub.
+Your game is online at **https://dropzone-royale1-production-6fc5c026.up.railway.app**
 
-## 1. The code goes to GitHub (one of these two)
+Send friends that link to play in the browser, or the same link with `/download` at the end for the Windows version.
+Nobody has to type in an address. The website and the Windows app both connect to that server by themselves.
 
-**A. Let Claude do it.** Open https://github.com/apps/claude/installations/select_target, choose your own account, choose **Only select repositories**, tick `dropzone-royale`, press **Install** (or **Save**). Then write "done" in the chat.
+## Put a new version online
 
-**B. Do it yourself.**
-1. Unzip `UPLOAD-TO-GITHUB.zip` and open the folder.
-2. Open https://github.com/Mark112312312/dropzone-royale/upload/main in Chrome or Edge.
-   If the repository is still completely empty, open https://github.com/Mark112312312/dropzone-royale and press **uploading an existing file**.
-3. Select everything in the folder (Ctrl+A), also the folder `.github`, and drag it onto the page. It is less than 100 files, which is GitHub's limit for one go.
-4. Wait until all files are listed, then press **Commit changes**.
+1. Unzip `UPLOAD-TO-GITHUB.zip` and open the folder in it.
+2. Copy everything in it into your `dropzone-royale` folder on your computer, and let Windows replace the old files.
+3. In GitHub Desktop, write a short summary, press **Commit to main**, then **Push origin**.
+4. Railway sees the change and starts the new version by itself. This takes about a minute.
+5. Open https://dropzone-royale1-production-6fc5c026.up.railway.app/health. It shows the new version number after `"v"`.
 
-## 2. Railway starts the server
+People who have the page or the app open get the new version by themselves. Do it when nobody is in a match, because a restart ends running matches.
 
-1. Open https://railway.com, then the project `dropzone-royale`, then the box `dropzone`.
-2. **Settings > Source > Connect Repo**, choose `dropzone-royale`, branch `main`. If the list is empty, press **Configure GitHub App** there and allow this repository.
-3. Wait until the deployment says **Active**. Nothing else needs changing: the start command, port, disk and health check are set.
-4. Open https://dropzone-production-60007325.up.railway.app/health. When it shows `"ok":true`, the server is online, and the game you already downloaded goes online by itself.
+## Keep accounts when the server restarts
 
-If it fails, open **Deployments > View logs**. The last line should be `Version 3.1.0, protocol 4. Listening on 0.0.0.0:3000`.
+Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels and Battle Pass progress live in those files. To keep them:
 
-## 3. One link for friends
+1. Open your project on https://railway.com and right-click the `dropzone-royale1` box, then **Attach volume**.
+2. As the mount path, type `/data` and confirm. Railway restarts the server once.
 
-1. On GitHub open **Actions**. When "Windows build" has a green tick, the installer is under **Releases**. This takes about ten minutes.
-2. In Railway, on the `dropzone` box, open **Variables** and add `DOWNLOAD_URL` with the value
-   `https://github.com/Mark112312312/dropzone-royale/releases/latest/download/DROPZONE-ROYALE-Setup.exe`
-3. Send friends https://dropzone-production-60007325.up.railway.app/download
+You only do this one time. Nothing else needs to change.
 
-Railway's trial gives a small credit. When it is used up, the server stops until you choose a plan.
+## The Windows installer
+
+GitHub builds it by itself after every push: open **Actions** on GitHub and wait for a green tick at "Windows build", about ten minutes. The `/download` page on your server then offers it by itself.
+
+## If the address ever changes
+
+Change `server` in `desktop/config.json` to the new address and push it. Apps that people already have look there when the old address stops answering.

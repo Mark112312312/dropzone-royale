@@ -1,3 +1,4 @@
 {
-  "server": "https://dropzone-production-60007325.up.railway.app"
+  "server": "https://dropzone-royale1-production-6fc5c026.up.railway.app",
+  "lookup": "https://raw.githubusercontent.com/Mark112312312/dropzone-royale/main/desktop/config.json"
 }

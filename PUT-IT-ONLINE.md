@@ -1,15 +1,33 @@
-# Put the game online, step by step
+# Your server and how to update it
 
-You need a free GitHub account and the Railway account that already has the `dropzone-royale` project.
+Your game is online at **https://dropzone-royale1-production-6fc5c026.up.railway.app**
 
-1. **GitHub:** press **+ > New repository**, name it `dropzone-royale`, choose **Public**, and create it.
-2. **The files.** Easiest: connect GitHub to Claude (Settings > Connectors > GitHub), go back to the chat and say "done", and Claude uploads them.
-   By hand: press **uploading an existing file** on the new page. GitHub takes 100 files at a time, so drag in the `public` folder from `source` first and press **Commit changes**, then **Add file > Upload files** and drag in everything else. Folders that start with a dot, such as `.github`, are hidden on some computers. Make sure `.github` goes too, because it builds the Windows installer.
-3. **Railway:** open `dropzone-royale`, press the `dropzone` box, then **Settings > Source > Connect Repo**, and choose the repository. Wait until it says Active.
-4. Open https://dropzone-production-60007325.up.railway.app/health. When it shows `"ok":true`, the server is online.
-5. **The Windows installer:** on GitHub open **Actions**. When "Windows build" has a green tick, the installer is under **Releases**.
-6. **One link for friends:** in Railway open **Variables** and add `DOWNLOAD_URL` with
-   `https://github.com/YOUR-NAME/dropzone-royale/releases/latest/download/DROPZONE-ROYALE-Setup.exe`
-   Then send friends https://dropzone-production-60007325.up.railway.app/download
+Send friends that link to play in the browser, or the same link with `/download` at the end for the Windows version.
+Nobody has to type in an address. The website and the Windows app both connect to that server by themselves.
 
-Railway's trial gives a small credit. When it is used up, the server stops until you choose a plan.
+## Put a new version online
+
+1. Unzip `UPLOAD-TO-GITHUB.zip` and open the folder in it.
+2. Copy everything in it into your `dropzone-royale` folder on your computer, and let Windows replace the old files.
+3. In GitHub Desktop, write a short summary, press **Commit to main**, then **Push origin**.
+4. Railway sees the change and starts the new version by itself. This takes about a minute.
+5. Open https://dropzone-royale1-production-6fc5c026.up.railway.app/health. It shows the new version number after `"v"`.
+
+People who have the page or the app open get the new version by themselves. Do it when nobody is in a match, because a restart ends running matches.
+
+## Keep accounts when the server restarts
+
+Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels and Battle Pass progress live in those files. To keep them:
+
+1. Open your project on https://railway.com and right-click the `dropzone-royale1` box, then **Attach volume**.
+2. As the mount path, type `/data` and confirm. Railway restarts the server once.
+
+You only do this one time. Nothing else needs to change.
+
+## The Windows installer
+
+GitHub builds it by itself after every push: open **Actions** on GitHub and wait for a green tick at "Windows build", about ten minutes. The `/download` page on your server then offers it by itself.
+
+## If the address ever changes
+
+Change `server` in `desktop/config.json` to the new address and push it. Apps that people already have look there when the old address stops answering.

@@ -26,15 +26,15 @@ Starting over somewhere else needs: a host that runs Docker or Node.js 18+ and a
 | Variable | Meaning |
 | --- | --- |
 | `DATA_DIR` | Folder on the permanent disk where accounts are kept, for example `/data` |
-| `TRUST_PROXY` | `1` when the host puts its own proxy in front (Railway, Render, Fly.io) |
+| `TRUST_PROXY` | `1` when the host puts its own proxy in front (Render, Fly.io). Railway is recognised by itself |
 | `PORT` | Set by most hosts. 3000 if it is missing |
-| `DOWNLOAD_URL` | Address of the Windows installer, for the download page |
+| `DOWNLOAD_URL` | Address of the Windows installer, for the download page. On Railway the newest one from the GitHub releases is offered by itself |
 | `PUBLIC_URL` | The server's own https address. Only payments need it |
 | `MAX_PLAYERS` | 200 if it is missing |
 
 `render.yaml` does the same for Render. `.env.example` lists every setting.
 
-If you change the address, put the new one in `desktop/config.json` before building the Windows app. Players can also enter another address in the app, on the Play screen or under Profile.
+If you change the address, put the new one in `desktop/config.json` before building the Windows app. Players never have to enter an address. Somebody with a server of their own can set it under **Settings > Gameplay > Advanced** in the app.
 
 **Try it on your own computer first:** `npm install`, then `npm start`, then open http://localhost:3000. Friends on the same Wi-Fi can open `http://YOUR-ADDRESS:3000`.
 
@@ -57,16 +57,16 @@ The installer is not signed, because a certificate costs money. Windows warns ab
 
 1. Everyone opens the game and creates an account (Play screen or Profile). Write down the recovery code. It is the only way back in after a forgotten password.
 2. **Friends > Add a friend**, with their name or friend code. When they accept, you see when they are online.
-3. **Invite** puts them in your party. Or use a code: **Private match > Create room**, and they choose **Join with a code**.
-Friends only need the game and the room code. They do not need a Claude account, an email invitation or anything else.
-
+3. **Invite** puts them in your party. Or use a code: **Private match > Create room**, and they choose **Join with a code**. Friends only need the game and the room code.
 4. Everyone presses **I am ready**, and the leader picks the mode, map and rules and starts.
 
 **Play** without a room looks for a public match. Empty places are filled by computer rivals.
 
 If the connection drops, the server keeps your place in the match and the party for 45 seconds.
 
-The app connects to the server in `desktop/config.json` by itself, and keeps trying when it cannot reach it. Everyone needs the same version. When yours is too old, the game says so and links to the new download.
+The app connects to the server in `desktop/config.json` by itself, and keeps trying when it cannot reach it. The server and the game compare their protocol number first (`DZ.NET` in `public/shared/data.js`). Raise it when the messages between them change.
+
+Nobody gets stuck on a version that does not fit: the server stamps every game file with its contents, an open page loads itself again after an update, and the app opens the game from the server when the server has another version. `test/version.test.py` checks all of that.
 
 ## Payments (off)
 
@@ -95,6 +95,10 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | `hub.js` | Rooms, friends, invitations, ready, matchmaking, coming back after a lost connection |
 | `bots.js` `drills.js` | Computer players and the practice stations |
 | `server/store.js` `server/pay.js` | Saved accounts and passwords; Stripe |
+| `public/js/input.js` `pad.js` | Keyboard, mouse, touch and controller. All of them start the same actions |
+| `public/js/light.js` `land.js` `flora.js` `water.js` `houses.js` `things.js` | Sun and shadows, ground and grass, trees, water, buildings, vehicles and furniture |
+| `public/js/body.js` `guns.js` | Bodies, faces, hands and the surfaces of cloth, skin and metal; the 25 guns |
+| `public/js/post.js` | Ambient occlusion, sun rays, glow, sharpening, FXAA, motion blur |
 | `public/js/builds.js` | Boards, bricks and steel plates of player builds, how they assemble, crack and break; the drawing board and pencil |
 | `public/js/editor.js` | Edit mode, pre-edits and scroll reset |
 | `public/js/lobby.js` | Locker, shop, Battle Pass, quests, friends, profile, sign-in |
@@ -121,6 +125,36 @@ Without the server, the match server runs in a background thread on your own com
 | Tab, M, B, P | Inventory, map, emotes, practice and creative tools |
 
 Everything can be changed under Settings > Keybinds.
+
+**Escape** opens a small menu in the lobby and in a match: Resume, Settings, Return to Lobby (in a match) and Exit Game. In the app, Exit Game closes the program. In a browser it leaves the server and shows a title screen.
+
+## Controllers
+
+Plug one in or connect it by Bluetooth and press any button. Xbox, PlayStation, Switch Pro and most other controllers work when the browser or Windows recognises them. The game follows whatever you used last, and shows the right button pictures.
+
+| Builder Pro (standard) | Xbox | PlayStation |
+| --- | --- | --- |
+| Move, look | Left stick, right stick | Left stick, right stick |
+| Jump, crouch or slide, sprint | A, RS, LS | Cross, R3, L3 |
+| Shoot, aim | RT, LT | R2, L2 |
+| Previous and next weapon, pickaxe | LB, RB, Y | L1, R1, Triangle |
+| Reload or interact | X | Square |
+| Build mode, edit | B, hold B | Circle, hold Circle |
+| While building: wall, floor, stairs, roof | RT, RB, LT, LB | R2, R1, L2, L1 |
+| While building: material, turn | D-Pad left, right | D-Pad left, right |
+| While editing: select, confirm, reset, turn stairs, cancel | RT, B, LT, RB, Y | R2, Circle, L2, R1, Triangle |
+| Inventory, tools (hold), emotes | D-Pad up, up, down | D-Pad up, up, down |
+| Map, menu | View, Menu | Touchpad or Create, Options |
+
+**Settings > Controller** has the Builder Pro and Combat Pro layouts, every button (press or hold, with a warning when two actions clash), look and aim speeds, building and editing speed, turning boost with ramp time, dampening, dead zones, linear or exponential curve, aim assist, vibration, and a live picture of the sticks and buttons.
+
+Aim assist slows the stick near an enemy you can see and follows a small part of the movement between you while a stick is in use. It never turns toward an enemy by itself, never fires, ends behind walls, and is off for mouse players. It can be switched off.
+
+In menus: D-Pad or left stick moves, A or Cross selects, B or Circle goes back, the bumpers change the page, the triggers change the tab, and a keyboard appears on the screen for names, codes and passwords.
+
+## Graphics
+
+**Settings > Video** has Low, Medium, High and Epic, and every part of them by itself: resolution up to 4K, render scale, dynamic resolution with a target frame rate, frame limit, VSync, view distance, textures, grass, effects, FXAA or 4x MSAA, shadows, ambient occlusion, reflections, glow, sun rays and motion blur. On the first start the game lowers the quality by itself until it runs smoothly.
 
 ## How building works
 
@@ -152,6 +186,9 @@ npm run test:load      # 30 connections in one match
 npm run test:browser   # two browsers, two accounts and more. Needs Python with playwright installed
 python3 test/building.test.py  # 90s, ramp rushes, fast edits and two players building at once, with internet delay
 python3 test/desktop.test.py   # two windows of the desktop app
+python3 test/controller.test.py  # a simulated controller through every menu and a match
+python3 test/graphics.test.py    # every graphics option
+python3 test/escape.test.py      # the Escape menu, leaving and Exit Game
 ```
 
 The font is Saira, under the SIL Open Font License (`public/vendor/fonts/OFL.txt`). three.js is under the MIT license. Everything else was made for this game.

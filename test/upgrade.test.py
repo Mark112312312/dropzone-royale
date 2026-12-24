@@ -7,7 +7,7 @@ def ok(name, cond, info=''):
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     c = b.new_context(viewport={'width': 1000, 'height': 560})
-    c.add_init_script("if(!localStorage.getItem('dropzone.settings'))localStorage.setItem('dropzone.settings',JSON.stringify({video:{preset:'Low',res:'native',shadows:0,aa:false,dist:150,grass:0,vsync:true,fps:30,lens:false,glow:false}}))")
+    c.add_init_script("if(!localStorage.getItem('dropzone.settings'))localStorage.setItem('dropzone.settings',JSON.stringify({video:{preset:'Low',res:'native',shadows:0,aa:0,tex:0,dist:150,grass:0,vsync:true,fps:30,lens:false,glow:false}}))")
     g = page(b, ctx=c, offline=True); ready(g); E = g.evaluate; k = g.keyboard; W = g.wait_for_timeout
     FREE = "()=>{X.freeLook=true;document.getElementById('stage').requestPointerLock=()=>Promise.reject({name:'off'});X.resize=()=>{X.ren.setPixelRatio(1);X.ren.setSize(160,92,false);X.cam.aspect=innerWidth/innerHeight;X.cam.updateProjectionMatrix()};X.resize()}"
     E(FREE)

@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for n in ['Ann', 'Ben']:
         c = shared or b.new_context(viewport={'width': 480, 'height': 300}, permissions=['microphone'])
         if not PEER: c.add_init_script(CFG)
-        c.add_init_script("window.TINY=1"); g = page(b, ctx=c, offline=PEER); ready(g); g.evaluate("()=>{X.freeLook=true;document.getElementById('stage').requestPointerLock=()=>Promise.reject({name:'off'});X.resize=()=>{X.ren.setPixelRatio(1);X.ren.setSize(120,75,false);X.cam.aspect=1.6;X.cam.updateProjectionMatrix()};X.resize()}"); pages.append(g)
+        c.add_init_script("window.TINY=1"); g = page(b, ctx=c, claude=PEER); ready(g); g.evaluate("()=>{X.freeLook=true;document.getElementById('stage').requestPointerLock=()=>Promise.reject({name:'off'});X.resize=()=>{X.ren.setPixelRatio(1);X.ren.setSize(120,75,false);X.cam.aspect=1.6;X.cam.updateProjectionMatrix()};X.resize()}"); pages.append(g)
         g.evaluate("n=>X.net.home.send({m:'name',name:n})", n)
     A, B = pages; both = lambda js: [g.evaluate(js) for g in pages]; A.wait_for_timeout(500)
     ok('both signed in', both('X.profile.name') == ['Ann', 'Ben'], both('X.profile.name')); print('  connection:', both('X.net.mode'))
