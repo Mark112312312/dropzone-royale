@@ -1,7 +1,7 @@
 // Game data shared by the server and the browser: weapons, items, cosmetics, tuning.
 (function (G) {
 const DZ = G.DZ = G.DZ || {};
-DZ.VERSION = '3.0.0';
+DZ.VERSION = '3.1.0'; DZ.NET = 4; /* NET changes when an old game and a new server could no longer understand each other */
 
 /* ---- maths ---- */
 DZ.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -21,7 +21,7 @@ DZ.CELL = 4; DZ.WH = 3.2;
 DZ.PIECES = ['wall', 'floor', 'ramp', 'cone'];
 DZ.FULL = { wall: 511, floor: 15, ramp: 3, cone: 15, gab: 1 };
 DZ.MATS = ['wood', 'stone', 'metal'];
-DZ.MATINFO = { wood: { n: 'Wood', hp: 150, grow: 3 }, stone: { n: 'Stone', hp: 300, grow: 8 }, metal: { n: 'Metal', hp: 450, grow: 14 } };
+DZ.MATINFO = { wood: { n: 'Wood', hp: 150, grow: 3 }, stone: { n: 'Brick', hp: 300, grow: 8 }, metal: { n: 'Metal', hp: 450, grow: 14 } };
 DZ.COST = 10; DZ.MATCAP = 500;
 
 /* ---- weapons ---- */

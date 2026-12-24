@@ -2,6 +2,39 @@
 
 Ticked means it was built, run and tested. What was not tested is listed at the end.
 
+## Version 3.1: multiplayer repair and building overhaul
+
+Multiplayer
+- [x] Cause of both errors found: the server was never put online, and the download still carried the text of the claude.ai page
+- [x] The website and the app contain nothing from claude.ai any more. That page's own parts live in `claude/`
+- [x] The app connects by itself to the server it was built with, retries in the background and goes online on its own when the server answers
+- [x] Different messages for: no internet, server not answering, your version is too old, the server is older than the game
+- [x] Server and game compare their protocol number before anything else
+- [x] The server listens on 0.0.0.0 and the host's PORT, and `/health` answers with version and protocol
+- [ ] **Server online on Railway.** Project, service, disk, variables and address exist. The code still has to reach the GitHub repository (see the end)
+- [ ] **Two players through Railway.** Not possible before the step above
+
+Building
+- [x] Blueprint that glides from place to place, blue when it fits, red when it does not, changes piece in the same frame
+- [x] Drawing board and pencil in the hands, with the chosen piece drawn on it, seen by the other player too
+- [x] Hold to build, switch piece while holding, build while running, jumping and falling
+- [x] 90s in both directions, ramp rush, protected ramp rush, box up, high ground retake, floor under you in mid air: played by a script with real key presses
+- [x] Stairs under your own feet lift you on top, also with a slow connection
+- [x] Pre-edits, checked by the server
+
+Editing
+- [x] Window, door, double window, half wall, corner, diagonal and round arch, with the same shape for bullets and players
+- [x] Edit and scroll reset five times in a row at about 80 ms each, triple edit in about 240 ms
+- [x] Options: confirm on release, reset on release, instant reset, scroll wheel reset, no pre-edits, automatic build confirmation, one button for all fast settings
+- [x] Fast edits no longer jump back when the server's answer to an older edit arrives
+
+Materials
+- [x] Wood from separate boards on a frame, brick with pale corner stones, metal from ribbed plates with bolts. Walls, floors, stairs and roofs, in every edited shape
+- [x] Builds go up part by part. Damage cracks them, loosens parts and knocks parts out. Breaking throws boards, bricks or plates, with its own sound for each material
+
+Sync
+- [x] Two players building, editing, resetting and breaking at once with 120 and 180 ms of internet delay: the same builds in both games and in a game that loads everything again from the server
+
 ## Version 3
 
 Friends and accounts
@@ -52,7 +85,7 @@ Version 1 (kept): menus, locker, shop, season, challenges, friends, profile, acc
 
 ## Not done or not proven
 
-- [ ] The server is not online yet. The Railway project exists, but it needs this code from a GitHub repository
+- [ ] The server is not online yet. The Railway project exists, but it needs this code from the GitHub repository `Mark112312312/dropzone-royale`, and that is still empty because Claude's GitHub app has no permission to write to it
 - [ ] There is no download link yet, for the same reason
 - [ ] The installed Windows game has not been seen running on a real Windows computer. The installer was run here under Wine and put everything in place, but Wine cannot draw the game. The same app code was tested on Linux. The GitHub workflow tests it on real Windows
 - [ ] The installer is not signed, so Windows shows a warning the first time

@@ -10,6 +10,7 @@ A 3D battle royale with building, for the browser and for Windows. Both use the 
 | `server` | The online server: website, accounts, friends, parties, matches, payments |
 | `desktop` | The Windows app. It holds a copy of `public` and connects to the server |
 | `test` | Automated tests |
+| `claude` | Only for the copy of the game on claude.ai. Nothing in the website or the Windows app uses it |
 | `.github/workflows` | Builds and tests the Windows installer on GitHub |
 
 ## 1. Put the server online
@@ -57,11 +58,15 @@ The installer is not signed, because a certificate costs money. Windows warns ab
 1. Everyone opens the game and creates an account (Play screen or Profile). Write down the recovery code. It is the only way back in after a forgotten password.
 2. **Friends > Add a friend**, with their name or friend code. When they accept, you see when they are online.
 3. **Invite** puts them in your party. Or use a code: **Private match > Create room**, and they choose **Join with a code**.
+Friends only need the game and the room code. They do not need a Claude account, an email invitation or anything else.
+
 4. Everyone presses **I am ready**, and the leader picks the mode, map and rules and starts.
 
 **Play** without a room looks for a public match. Empty places are filled by computer rivals.
 
 If the connection drops, the server keeps your place in the match and the party for 45 seconds.
+
+The app connects to the server in `desktop/config.json` by itself, and keeps trying when it cannot reach it. Everyone needs the same version. When yours is too old, the game says so and links to the new download.
 
 ## Payments (off)
 
@@ -90,12 +95,14 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | `hub.js` | Rooms, friends, invitations, ready, matchmaking, coming back after a lost connection |
 | `bots.js` `drills.js` | Computer players and the practice stations |
 | `server/store.js` `server/pay.js` | Saved accounts and passwords; Stripe |
+| `public/js/builds.js` | Boards, bricks and steel plates of player builds, how they assemble, crack and break; the drawing board and pencil |
+| `public/js/editor.js` | Edit mode, pre-edits and scroll reset |
 | `public/js/lobby.js` | Locker, shop, Battle Pass, quests, friends, profile, sign-in |
 | `public/js/wardrobe.js` `emotes.js` `pictures.js` | Cosmetic models, dances, thumbnails and loading screens |
 
 **The server decides everything that matters.** Browsers send movement, aim and button presses. The server works out hits, damage, ammo, building, edits, eliminations, wins and XP, and rejects impossible input. You can only edit your own team's builds. Browsers predict their own movement and building so the game feels instant, and correct themselves if the server disagrees.
 
-When the page is opened without the server (for example as a Claude page), the match server runs in a background thread of the browser. Computer rivals, practice and creative all work, and a friend can join through the page. In that case the host's browser is the referee and progress is kept in browser storage, so it is not cheat-proof.
+Without the server, the match server runs in a background thread on your own computer. Computer rivals, practice and creative all work, and progress is kept there. Friends cannot join until the server is reachable.
 
 ## Default controls
 
@@ -108,18 +115,29 @@ When the page is opened without the server (for example as a Claude page), the m
 | E | Open, pick up, doors, hold to revive |
 | Q, V, C, Z | Wall, floor, stairs, roof; click places, right click changes material, R rotates |
 | F | Edit your own build, and confirm it |
-| While editing | Click or drag over tiles, G or F confirms, right click resets, Y cancels, R turns stairs |
+| While editing | Click or drag over tiles, G or F confirms, right click or scroll wheel resets, Y cancels, R turns stairs |
 | U, H | Repair, leave build mode |
 | I | Inspect your weapon |
 | Tab, M, B, P | Inventory, map, emotes, practice and creative tools |
 
 Everything can be changed under Settings > Keybinds.
 
+## How building works
+
+Pick a piece and a blue blueprint shows where it will go. Red means it cannot go there. Hold the left mouse button to keep building, and press another piece key while you hold it to switch at once.
+
+- **90s:** hold build with stairs, jump near the top, turn a quarter, floor, wall, stairs.
+- **Stairs under your feet** lift you to their top, so you can build up while running, jumping or falling.
+- **Pre-edits:** with a piece in hand and nothing of your own under the crosshair, press the edit key and pick tiles. The next pieces come out in that shape. Reset it the same way.
+- **Materials:** wood is quick and weak, brick is in between, metal is slow and strong. New builds gain strength while they go up.
+
+**Settings > Gameplay > Use fast editing settings** turns on turbo building, confirm on release and scroll wheel reset together. Each one also has its own switch: turbo building, automatic build confirmation (the key alone builds), confirm edit on release, confirm reset on release, instant reset, scroll wheel reset, no pre-edits, and mouse speed for building and editing.
+
 ## How editing works
 
 Stand near a build your team made and press F. A grid appears over it.
 
-- **Walls, 3 by 3.** Tiles you pick become openings. Two tiles from the ground up make a doorway with a door. Any pattern that keeps the wall in one supported piece is allowed.
+- **Walls, 3 by 3.** Tiles you pick become openings. Two tiles from the ground up make a doorway with a door. Four tiles, two wide and two high, make a round arch. Three in a top corner cut the wall on a slope. Any pattern that keeps the wall in one supported piece is allowed.
 - **Floors, 2 by 2.** Pick corners to remove them.
 - **Roofs, 2 by 2.** Pick corners to lift them, which makes slopes, ridges and corner covers.
 - **Stairs.** Drag from the bottom step to the top step. A straight drag makes full or half stairs, a bent drag makes a corner flight, and a drag around makes a U shape. The direction follows your drag.
@@ -132,6 +150,7 @@ The see-through preview shows the shape before you confirm it. Settings > Gamepl
 npm test               # rules, editing, matches, modes, online, accounts, friends, shop, payments
 npm run test:load      # 30 connections in one match
 npm run test:browser   # two browsers, two accounts and more. Needs Python with playwright installed
+python3 test/building.test.py  # 90s, ramp rushes, fast edits and two players building at once, with internet delay
 python3 test/desktop.test.py   # two windows of the desktop app
 ```
 
