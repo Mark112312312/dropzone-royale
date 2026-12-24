@@ -1,0 +1,16 @@
+DROPZONE ROYALE FOR WINDOWS
+
+1. Open DROPZONE-ROYALE-Setup.exe.
+2. Windows may show "Windows protected your PC". That is because the installer has no paid certificate.
+   If you got the file from someone you trust, press More info, then Run anyway.
+3. The game installs itself and opens. There is a Dropzone Royale icon on your desktop.
+4. Press Create account. Keep the recovery code it shows you.
+5. Friends > Add a friend, and type your friend's name. When they accept, press Invite.
+   Or press Join with a code and type the room code they sent you.
+
+DROPZONE-ROYALE-Portable.exe is the same game without installing. It takes a little longer to open.
+
+Needs: Windows 10 or 11, 64-bit, and a graphics card or built-in graphics from the last ten years.
+F11 switches full screen. To remove the game: Windows Settings > Apps > Dropzone Royale > Uninstall.
+
+If it says "Playing offline", the game server could not be reached. Practice and computer rivals still work.
