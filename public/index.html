@@ -11,8 +11,8 @@
 
 <div id="menu" hidden>
   <nav id="nav" aria-label="Main"></nav>
-  <button id="me" aria-label="Your profile"><img id="mban" alt=""><span id="mlv"></span><div class="bar"><i id="mxp"></i></div><span id="mco"></span></button>
-  <section id="pg-play" class="page"><div id="modes"></div><div id="side"></div>
+  <button id="giftn" aria-label="Open a gift" hidden></button><button id="me" aria-label="Your profile"><img id="mban" alt=""><span id="mlv"></span><div class="bar"><i id="mxp"></i></div><span id="mco"></span></button>
+  <section id="pg-play" class="page"><div id="modes"></div><div id="live" role="status" hidden></div><div id="side"></div>
     <div id="go"><div class="row" id="pals"><div id="party"></div></div><div id="gobox"><label id="diffl">Rivals <select id="diff"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label><button id="play" class="go">Play</button></div></div></section>
   <section id="pg-modes" class="page" hidden></section>
   <section id="pg-room" class="page" hidden></section>
@@ -27,11 +27,12 @@
 </div>
 
 <div id="vote" hidden></div>
+<div id="giftx" role="dialog" aria-modal="true" aria-label="A gift" hidden></div>
 
 <div id="hud" hidden>
   <div id="vig"></div><div id="hurt"></div>
-  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="dirs"></div><div id="nums"></div><div id="tags"></div>
-  <div id="tl"><div id="team"></div><div id="feed"></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="dirs"></div><div id="nums"></div><div id="tags"></div><div id="marks"></div>
+  <div id="tl"><div id="team"></div><div id="cards" hidden></div><div id="chance" hidden></div><div id="feed"></div></div>
   <div id="tc"><canvas id="comp" width="520" height="40"></canvas><div id="score" hidden></div><div id="drill" hidden><b></b><span></span><i></i></div></div>
   <div id="tr"><canvas id="mini" width="300" height="300"></canvas><div id="stormbar" hidden><i></i></div><div id="info"><span id="tm"></span><span id="al"></span><span id="ek"></span></div><div id="poi"></div><div id="fps" hidden></div></div>
   <div id="bigt" role="status"><b></b><span></span></div><div id="elims"></div><div id="notes" role="status"></div>
@@ -42,7 +43,7 @@
   <div id="bl"><div class="stat sh"><i></i><b></b></div><div class="stat hp"><i></i><b></b></div><div class="stam"><i></i></div></div>
   <div id="crouch" hidden><svg viewBox="0 0 34 42" width="34" height="42" aria-label="Crouching"><circle cx="17" cy="8" r="6.5" fill="#fff"/><path d="M8 18h13l6 9-5 3-5-6-1 7 6 3v7h-6v-4l-9-4z" fill="#fff"/></svg></div>
   <div id="br"><div id="wname"></div><div id="mats"></div><div id="bld" hidden></div><div id="slots"></div></div><div id="ammo"><b></b><span></span><i></i><em></em></div>
-  <div id="spec" hidden><b></b><span></span></div><div id="gains"></div>
+  <div id="down" hidden><b></b><div class="bar"><i></i></div><span></span><p></p></div><div id="second" hidden role="status"><b></b><i></i><span></span></div><div id="spec" hidden><b></b><span></span></div><div id="waitb" hidden></div><div id="gains"></div>
 </div>
 <div id="touch" hidden></div>
 <div id="wheel" hidden></div>
@@ -57,6 +58,6 @@
 <div id="title" hidden><div><h1>Dropzone Royale</h1><p>You have left the game. Your account, items and settings are saved.</p><button id="t-play" class="go">Play</button></div></div>
 
 <script src="vendor/three.min.js"></script>
-<script src="shared/data.js"></script><script src="shared/cosmetics.js"></script><script src="shared/cosmetics2.js"></script><script src="shared/map.js"></script><script src="shared/maps2.js"></script><script src="shared/maps3.js"></script><script src="shared/edit.js"></script><script src="shared/world.js"></script><script src="shared/move.js"></script><script src="shared/sim.js"></script><script src="shared/bots.js"></script><script src="shared/drills.js"></script><script src="shared/wait.js"></script><script src="shared/meta.js"></script><script src="shared/dropmas.js"></script><script src="shared/hub.js"></script>
-<script src="js/gfx.js"></script><script src="js/light.js"></script><script src="js/models.js"></script><script src="js/loot.js"></script><script src="js/body.js"></script><script src="js/guns.js"></script><script src="js/wardrobe.js"></script><script src="js/emotes.js"></script><script src="js/dances.js"></script><script src="js/heroes.js"></script><script src="js/body2.js"></script><script src="js/anim.js"></script><script src="js/builds.js"></script><script src="js/pieces.js"></script><script src="js/props2.js"></script><script src="js/things.js"></script><script src="js/props3.js"></script><script src="js/ship.js"></script><script src="js/winter.js"></script><script src="js/flora.js"></script><script src="js/land.js"></script><script src="js/houses.js"></script><script src="js/water.js"></script><script src="js/view.js"></script><script src="js/fx.js"></script><script src="js/post.js"></script><script src="js/sights.js"></script><script src="js/audio.js"></script><script src="js/sounds2.js"></script><script src="js/songs2.js"></script><script src="js/settings.js"></script><script src="js/net.js"></script><script src="js/voice.js"></script><script src="js/weather.js"></script><script src="js/air.js"></script><script src="js/game.js"></script><script src="js/editor.js"></script><script src="js/hud.js"></script><script src="js/pictures.js"></script><script src="js/menu.js"></script><script src="js/lobby.js"></script><script src="js/lodge.js"></script><script src="js/input.js"></script><script src="js/pad.js"></script><script src="js/main.js"></script>
+<script src="shared/data.js"></script><script src="shared/cosmetics.js"></script><script src="shared/cosmetics2.js"></script><script src="shared/map.js"></script><script src="shared/maps2.js"></script><script src="shared/maps3.js"></script><script src="shared/edit.js"></script><script src="shared/world.js"></script><script src="shared/move.js"></script><script src="shared/sim.js"></script><script src="shared/bots.js"></script><script src="shared/drills.js"></script><script src="shared/wait.js"></script><script src="shared/reboot.js"></script><script src="shared/meta.js"></script><script src="shared/dropmas.js"></script><script src="shared/live.js"></script><script src="shared/hub.js"></script>
+<script src="js/gfx.js"></script><script src="js/light.js"></script><script src="js/models.js"></script><script src="js/loot.js"></script><script src="js/body.js"></script><script src="js/guns.js"></script><script src="js/wardrobe.js"></script><script src="js/emotes.js"></script><script src="js/dances.js"></script><script src="js/heroes.js"></script><script src="js/body2.js"></script><script src="js/anim.js"></script><script src="js/builds.js"></script><script src="js/pieces.js"></script><script src="js/props2.js"></script><script src="js/things.js"></script><script src="js/props3.js"></script><script src="js/ship.js"></script><script src="js/winter.js"></script><script src="js/flora.js"></script><script src="js/land.js"></script><script src="js/houses.js"></script><script src="js/water.js"></script><script src="js/view.js"></script><script src="js/fx.js"></script><script src="js/post.js"></script><script src="js/sights.js"></script><script src="js/audio.js"></script><script src="js/sounds2.js"></script><script src="js/songs2.js"></script><script src="js/settings.js"></script><script src="js/net.js"></script><script src="js/voice.js"></script><script src="js/weather.js"></script><script src="js/air.js"></script><script src="js/game.js"></script><script src="js/editor.js"></script><script src="js/hud.js"></script><script src="js/pictures.js"></script><script src="js/reboot.js"></script><script src="js/menu.js"></script><script src="js/lobby.js"></script><script src="js/lodge.js"></script><script src="js/gifts.js"></script><script src="js/input.js"></script><script src="js/pad.js"></script><script src="js/main.js"></script>
 </body></html>

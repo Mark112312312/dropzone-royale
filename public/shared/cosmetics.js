@@ -115,7 +115,7 @@ DZ.LOGIN = [25, 30, 35, 40, 50, 60, 120]; // drop coins for each day in a row
 DZ.PACKS = { small: { n: '500 Drop Coins', coins: 500, amount: 399 }, medium: { n: '1,100 Drop Coins', coins: 1100, amount: 799 }, large: { n: '2,400 Drop Coins', coins: 2400, amount: 1599 }, pass: { n: 'Battle Pass', coins: 0, pass: 1, amount: 799 } };
 
 DZ.EMOTES = Object.keys(C.emote);
-DZ.has = (t, k) => !!C[t] && typeof k === 'string' && Object.prototype.hasOwnProperty.call(C[t], k);
+DZ.has = (t, k) => typeof t === 'string' && Object.prototype.hasOwnProperty.call(C, t) && typeof k === 'string' && Object.prototype.hasOwnProperty.call(C[t], k);
 DZ.defaultLook = () => ({ skin: 'ranger', back: 'pack', pick: 'field', glider: 'foil', tint: 0, wrap: '', hat: '', load: '', banner: 'star', title: 'rookie', wheel: ['wave', 'twostep', 'hype', 'laugh', 'sit', 'point', 'champ', ''] });
 DZ.cleanLook = l => { const o = DZ.defaultLook(); if (l && typeof l === 'object') { for (const k of DZ.LOOKS) { if (DZ.has(k, l[k])) o[k] = l[k]; else if (l[k] === '' && ['wrap', 'hat', 'load', 'title'].includes(k)) o[k] = ''; } o.tint = DZ.num(l.tint, 0, DZ.TINTS.length - 1) | 0; if (Array.isArray(l.wheel)) o.wheel = Array.from({ length: 8 }, (_, i) => DZ.EMOTES.includes(l.wheel[i]) ? l.wheel[i] : ''); } return o; };
 if (typeof module !== 'undefined') module.exports = DZ;

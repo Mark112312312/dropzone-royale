@@ -35,6 +35,10 @@ Starting over somewhere else needs: a host that runs Docker or Node.js 18+ and a
 | `FILL_BOTS` | `0` leaves empty places empty in public Battle Royale. Then a match only starts once two players or teams are there. Without it computer players fill them, and their names are marked in the match |
 | `DROPMAS` | `auto` follows the dates, `on` runs the event now, `off` switches it off |
 | `DROPMAS_START`, `DROPMAS_END` | Dates such as `2026-12-19` and `2027-01-11`. They count from midnight in Chicago |
+| `REBOOT_COOLDOWN` | How many seconds a used Reboot Van rests in public matches: 5 to 600, 120 if it is missing |
+| `SECOND_CHANCE_UNTIL` | The last storm circle in which a whole team can come back in the Second Chance modes: 1 to 8, 4 if it is missing |
+| `OWNER_SETUP_CODE` | Lets you set up the owner account once, at `/owner`. At least 12 characters. See `docs/OWNER-SETUP.md` |
+| `OWNER_RESET` | `yes` together with a new setup code puts the old owner sign-in aside, for a lost phone |
 
 `render.yaml` does the same for Render. `.env.example` lists every setting.
 
@@ -72,6 +76,22 @@ The app connects to the server in `desktop/config.json` by itself, and keeps try
 
 Nobody gets stuck on a version that does not fit: the server stamps every game file with its contents, an open page loads itself again after an update, and the app opens the game from the server when the server has another version. `test/version.test.py` checks all of that.
 
+## Knocked, revived, rebooted
+
+In Duos, Trios and Squads a player who loses all health while a teammate is still standing is knocked: crawling, looking around, marking enemies (fire button) and calling for help (aim button) still work. A teammate revives them by holding **E**, **X** or **Square** for ten seconds. They return with 30 health.
+
+Who is eliminated leaves a **Reboot Card** for 270 seconds. A teammate walks over it and holds the same button for ten seconds at any **Reboot Van**. Everybody whose card was collected returns above the van with 100 health, a common pistol, 36 light ammo and, where building is on, 100 wood. A van stands at every named place of the seven Battle Royale maps and rests for two minutes after it was used.
+
+When a whole team is out, it is out. The **Second Chance** modes (and private matches with that rule) bring a whole team back once per match, until the fourth storm circle, at a van that is ready and inside the storm. Private matches can change the pause of a van, the last circle, and whether there are vans at all.
+
+## The owner's page and gifts
+
+`/owner` on the server is a private dashboard for one person: players, Drop Coins, gifts, cosmetics, Battle Pass, events, server, matches, moderation and a log. It needs a user name, a password and a code from an authenticator app, and it does not exist until it is set up once with `OWNER_SETUP_CODE`. See `docs/OWNER-SETUP.md`.
+
+Players with an account can send a friend anything from today's shop, a bundle or the Battle Pass: **Gift to a friend** beside the price. The server checks the price, the coins, the daily limit and whether the friend already has it. Gifts wait until the friend signs in and are opened on the whole screen.
+
+Coins, purchases and gifts are numbered, written into a journal first and then into the accounts and into `ledger.jsonl`, so a crash or a request that arrives twice can neither lose nor double anything. What the owner gives is recorded as given by the owner, never as a purchase, and has nothing to do with the code for payments.
+
 ## Dropmas
 
 The winter event runs from 19 December 2026 to 10 January 2027. One present unlocks each day for fourteen days, and missed ones can be opened until the end. While it runs, the menu has a **Dropmas** page (the lodge), the lobby and the Battle Royale maps are in winter, and chests and supply drops are wrapped.
@@ -92,7 +112,7 @@ Card details are typed on Stripe's page and never reach this server. Coins are o
 
 ## Accounts and data
 
-Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt hashes and sign-in keys as hashes too. Back up that folder to keep everyone's progress. Nobody can read a password out of it, but the recovery code is the only way to reset one.
+Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt hashes and sign-in keys as hashes too. The folder also holds `ledger.jsonl` (every change of coins), `owner.json`, `owner-log.jsonl`, `game-settings.json`, `bans.json` and `reports.json`. Back up the whole of `DATA_DIR` to keep everyone's progress. Nobody can read a password out of it, but the recovery code is the only way to reset one.
 
 ## How it fits together
 
@@ -102,6 +122,8 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | `edit.js` | Which shape every editing pattern makes, and which patterns are allowed |
 | `world.js` | Collision, ray casts, building grid, structure support, movement, crouching, falling and gliding |
 | `move.js` | Climbing: finding the edge, checking that there is room, the path over it, vaults and windows |
+| `reboot.js` | Reboot Vans and where they stand, Reboot Cards, Second Chance, marks and calls for help |
+| `live.js` | What the owner can change while the game runs, gifts, special modes, cosmetics that are not released yet |
 | `wait.js` | The waiting island, the clean start on board the dropship, and loot that falls when its floor is gone |
 | `map.js` `maps2.js` `maps3.js` | The 17 maps, built from fixed numbers so everyone gets the same one. The three big islands are in `maps3.js` |
 | `dropmas.js` | The winter event: dates, presents, decorations |
@@ -109,7 +131,9 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | `meta.js` | XP, levels, coins, shop rotation, rewards |
 | `hub.js` | Rooms, friends, invitations, ready, matchmaking, coming back after a lost connection |
 | `bots.js` `drills.js` | Computer players and the practice stations |
-| `server/store.js` `server/pay.js` | Saved accounts and passwords; Stripe |
+| `server/store.js` `server/pay.js` | Saved accounts and passwords, the journal and the ledger; Stripe |
+| `server/owner.js` `server/owner/` `server/qr.js` | The owner's sign-in and actions, the pages of the dashboard, the QR code |
+| `public/js/reboot.js` `gifts.js` | The van, its hologram, cards, marks and the screens around them; sending and opening gifts |
 | `public/js/input.js` `pad.js` | Keyboard, mouse, touch and controller. All of them start the same actions |
 | `public/js/light.js` `land.js` `flora.js` `water.js` `houses.js` `things.js` | Sun and shadows, ground and grass, trees, water, buildings, vehicles and furniture |
 | `public/js/body.js` `guns.js` | Bodies, faces, hands and the surfaces of cloth, skin and metal; the 25 guns |
@@ -134,7 +158,8 @@ Without the server, the match server runs in a background thread on your own com
 | Space, Left Ctrl, T | Jump, climb and glider, crouch (press again to stand), slide |
 | Mouse, R | Look, fire, aim; reload |
 | 1, 2 to 6, scroll | Pickaxe, weapon slots |
-| E | Open, pick up, doors, hold to revive |
+| E | Open, pick up, doors, hold to revive and to use a Reboot Van |
+| Middle mouse button, L | Mark an enemy or a place, call for help while down |
 | Q, V, C, Z | Wall, floor, stairs, roof; click places, right click changes material, R rotates |
 | F | Edit your own build, and confirm it |
 | While editing | Click or drag over tiles, G or F confirms, right click or scroll wheel resets, Y cancels, R turns stairs |
@@ -160,13 +185,13 @@ Plug one in or connect it by Bluetooth and press any button. Xbox, PlayStation, 
 | Jump, crouch or slide, sprint | A, RS, LS | Cross, R3, L3 |
 | Shoot, aim | RT, LT | R2, L2 |
 | Previous and next weapon, pickaxe | LB, RB, Y | L1, R1, Triangle |
-| Reload or interact | X | Square |
+| Reload or interact (hold to revive or reboot) | X | Square |
 | Build mode, edit | B, hold B | Circle, hold Circle |
 | While building: wall, floor, stairs, roof | RT, RB, LT, LB | R2, R1, L2, L1 |
 | While building: material, turn | D-Pad left, right | D-Pad left, right |
 | While editing: select, confirm, reset, turn stairs, cancel | RT, B, LT, RB, Y | R2, Circle, L2, R1, Triangle |
 | Inventory, tools (hold), emotes | D-Pad up, up, down | D-Pad up, up, down |
-| Map, menu | View, Menu | Touchpad or Create, Options |
+| Map, mark an enemy (hold), menu | View, hold View, Menu | Touchpad or Create, hold it, Options |
 
 **Settings > Controller** has the Builder Pro and Combat Pro layouts, every button (press or hold, with a warning when two actions clash), look and aim speeds, building and editing speed, turning boost with ramp time, dampening, dead zones, linear or exponential curve, aim assist, vibration, and a live picture of the sticks and buttons.
 
@@ -203,7 +228,7 @@ The see-through preview shows the shape before you confirm it. Settings > Gamepl
 ## Tests
 
 ```
-npm test               # rules, climbing, editing, matches, modes, online, accounts, shop, payments, waiting island, loot, Dropmas
+npm test               # rules, climbing, editing, matches, modes, online, accounts, shop, payments, waiting island, loot, Dropmas, reviving and vans, owner and gifts
 npm run test:load      # 50 connections in one match
 npm run test:browser   # two browsers, two accounts and more. Needs Python with playwright installed
 python3 test/building.test.py  # 90s, ramp rushes, fast edits and two players building at once, with internet delay
@@ -213,6 +238,8 @@ python3 test/graphics.test.py    # every graphics option
 python3 test/escape.test.py      # the Escape menu, leaving and Exit Game
 python3 test/four.test.py        # climbing with real keys, the lodge, emotes between two players, winter maps
 python3 test/lagclimb.test.py 90 # climbing with 90 ms of delay each way while a second player watches
+python3 test/reboot.test.py      # three players: knocked, revived, rebooted, Second Chance, with keys and a simulated controller
+python3 test/owner.test.py       # the dashboard with real clicks, gifts between two players, events, a ban
 python3 test/vault.test.py       # guards, the captain's keycard and a vault, with two players
 ```
 

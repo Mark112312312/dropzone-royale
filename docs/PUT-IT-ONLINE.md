@@ -15,18 +15,22 @@ Nobody has to type in an address. The website and the Windows app both connect t
 
 People who have the page or the app open get the new version by themselves. Do it when nobody is in a match, because a restart ends running matches.
 
+## Your private owner page
+
+It is at `/owner` on your server. How to set it up, once and safely: see **OWNER-SETUP.md**.
+
 ## Keep accounts when the server restarts
 
-Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels, Battle Pass progress **and opened Dropmas presents** live in those files. To keep them:
+Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels, Drop Coins, gifts, Battle Pass progress, opened Dropmas presents **and your owner account** live in those files. To keep them:
 
-1. Open your project on https://railway.com and right-click the `dropzone-royale1` box, then **Attach volume**.
-2. As the mount path, type `/data` and confirm. Railway restarts the server once.
+1. Open your project on https://railway.com, right-click the empty background, choose the option to create a **Volume**, and pick the service `dropzone-royale1`.
+2. As the mount path, type `/data`, confirm, and press **Deploy** if Railway asks. The server restarts once.
 
 You only do this one time. Nothing else needs to change.
 
 ## Switch Dropmas on or off
 
-Open `server/event.json` in your folder. `"dropmas"` can be `"auto"` (by date), `"on"` or `"off"`, and the two dates can be changed. Commit and push, and the server uses it. The same can be done without a push on Railway under **Variables**, with `DROPMAS`, `DROPMAS_START` and `DROPMAS_END`.
+The easy way is **Event Management** on your owner page. Without it: Open `server/event.json` in your folder. `"dropmas"` can be `"auto"` (by date), `"on"` or `"off"`, and the two dates can be changed. Commit and push, and the server uses it. The same can be done without a push on Railway under **Variables**, with `DROPMAS`, `DROPMAS_START` and `DROPMAS_END`.
 
 ## The Windows installer
 

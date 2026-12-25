@@ -1,7 +1,7 @@
 // Game data shared by the server and the browser: weapons, items, cosmetics, tuning.
 (function (G) {
 const DZ = G.DZ = G.DZ || {};
-DZ.VERSION = '4.0.0'; DZ.NET = 5; /* NET changes when an old game and a new server could no longer understand each other */
+DZ.VERSION = '5.0.0'; DZ.NET = 6; /* NET changes when an old game and a new server could no longer understand each other */
 
 /* ---- maths ---- */
 DZ.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -79,10 +79,15 @@ DZ.STORM = [[75, 60, 185, 1], [60, 45, 108, 2], [45, 38, 58, 4], [35, 30, 28, 6]
 DZ.ZONE = [[5, 16, 30, 3], [4, 14, 21, 4], [3, 13, 14, 6], [3, 12, 8, 8], [3, 11, 4, 10], [2, 12, 0, 12]]; DZ.STORMS = { br: DZ.STORM, zonewars: DZ.ZONE, boxfight: [[45, 30, 6, 5], [20, 18, 0, 10]], duel: [[95, 40, 14, 5], [25, 25, 0, 10]] };
 /* cat: br = drop from the ship, arena = rounds, train = no result. team = players per team. cap = people allowed in one room */
 DZ.MODES = {
-  solo: { n: 'Solo', cat: 'br', d: 'Everyone for themselves. Up to 50 players, one winner.', team: 1, br: 1, size: 50, cap: 4 }, duos: { n: 'Duos', cat: 'br', d: 'Teams of two. Revive your partner.', team: 2, br: 1, size: 50, cap: 2 }, trios: { n: 'Trios', cat: 'br', d: 'Teams of three.', team: 3, br: 1, size: 50, cap: 3 }, squads: { n: 'Squads', cat: 'br', d: 'Teams of four.', team: 4, br: 1, size: 50, cap: 4 },
+  solo: { n: 'Solo', cat: 'br', d: 'Everyone for themselves. Up to 50 players, one winner.', team: 1, br: 1, size: 50, cap: 4 }, duos: { n: 'Duos', cat: 'br', d: 'Teams of two. Revive your partner, or bring back their Reboot Card.', team: 2, br: 1, size: 50, cap: 2 }, trios: { n: 'Trios', cat: 'br', d: 'Teams of three.', team: 3, br: 1, size: 50, cap: 3 }, squads: { n: 'Squads', cat: 'br', d: 'Teams of four.', team: 4, br: 1, size: 50, cap: 4 },
+  chduo: { n: 'Second Chance Duos', cat: 'br', d: 'Duos, but the first time your whole team goes down early in a match, you both come back at a Reboot Van.', team: 2, br: 1, chance: 1, size: 50, cap: 2 }, chsquad: { n: 'Second Chance Squads', cat: 'br', d: 'Squads, but the first time your whole team goes down early in a match, all of you come back at a Reboot Van.', team: 4, br: 1, chance: 1, size: 50, cap: 4 },
   zero: { n: 'Zero Build', cat: 'br', d: 'Battle royale with no building at all. Use cover, climb ledges, aim well.', team: 1, br: 1, nobuild: 1, size: 50, cap: 4 }, zerosq: { n: 'Zero Build Squads', cat: 'br', d: 'Teams of four, no building.', team: 4, br: 1, nobuild: 1, size: 50, cap: 4 },
+  /* special modes: only there while the owner of the game has them switched on */
+  blitz: { n: 'Blitz Squads', cat: 'br', sp: 1, d: 'Special mode: the storm waits half as long and moves twice as fast.', team: 4, br: 1, fast: .5, size: 50, cap: 4 }, longshot: { n: 'Long Shot Duos', cat: 'br', sp: 1, d: 'Special mode: only sniper rifles and crossbows lie on the island.', team: 2, br: 1, guns: ['Sniper', 'Crossbow'], size: 50, cap: 2 }, shotrush: { n: 'Shotgun Rush', cat: 'br', sp: 1, d: 'Special mode: shotguns and nothing else. Everyone for themselves.', team: 1, br: 1, guns: ['Shotgun'], size: 50, cap: 4 },
   '1v1': { n: '1v1', cat: 'arena', d: 'Private room with a friend. Pick the map, weapons and rules.', team: 1, round: 1, size: 2, cap: 2 }, buildfight: { n: 'Build Fights', cat: 'arena', d: 'Take the high ground. Full materials, first to five rounds.', team: 1, round: 1, size: 2, cap: 4 }, boxfight: { n: 'Box Fights', cat: 'arena', d: 'Four players in one walled box. Build, edit and shoot up close.', team: 1, round: 1, size: 4, cap: 4 }, zonewars: { n: 'Zone Wars', cat: 'arena', d: 'Eight players inside a storm that never stops moving.', team: 1, round: 1, size: 8, cap: 4 },
   practice: { n: 'Practice', cat: 'train', d: 'Six stations: aim, recoil, sniping, building, editing and movement.', team: 1, cap: 4 }, creative: { n: 'Creative', cat: 'train', d: 'Fly, build without limits, spawn anything.', team: 1, cap: 4 } };
+/* seconds to hold for a revive, health lost each second while down */
+DZ.REVIVE = 10; DZ.BLEED = 1.6;
 DZ.CATS = { br: 'Battle royale', arena: 'Arena', train: 'Training' };
 /* starting kits for the round modes */
 DZ.KITS = { buildfight: { weapons: [['pump', 3], ['ar', 2], ['tsmg', 2]], items: [['mini', 3]], wins: 5, mats: 500 }, boxfight: { weapons: [['pump', 3], ['tsmg', 2], ['ar', 2]], items: [['mini', 3]], wins: 5, mats: 500 }, zonewars: { weapons: [['ar', 3], ['combat', 3], ['tsmg', 3], ['hunt', 2]], items: [['mini', 6]], wins: 3, mats: 400 } };

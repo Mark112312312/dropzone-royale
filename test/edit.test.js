@@ -1,5 +1,5 @@
 // Every edit pattern: the shape, what it blocks, who may make it, and what the server refuses. Run: npm test
-const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'meta', 'dropmas']) require('../public/shared/' + f + '.js');
+const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'reboot', 'meta', 'dropmas', 'live']) require('../public/shared/' + f + '.js');
 const { World, stepBody, newBody, BTN, CELL, WH, EDIT: E } = DZ, ok = (n, f) => { f(); console.log('  ok  ' + n); }, TW = CELL / 3, TH = WH / 3;
 const plot = () => new World(DZ.getMap('plot')), add = (w, s) => w.addPiece({ mask: DZ.FULL[s.type], dir: 0, ax: 0, hp: 100, max: 100, st: 'wood', mat: 'wood', team: 1, ...s });
 const run = (p, w, t, c) => { for (let i = 0; i < t * 60; i++) stepBody(p, { dt: 1 / 60, f: 0, r: 0, yaw: p.yaw, pitch: 0, btn: 0, ...c }, w); };

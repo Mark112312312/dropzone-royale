@@ -7,7 +7,7 @@ def ok(name, cond, info=''):
     print(('  ok  ' if cond else ' FAIL ') + name + ('' if cond else '  -> ' + str(info)[:500]), flush=True)
     if not cond: fails.append(name)
 def app(n, port, server):
-    a = [EXE, '--no-sandbox', '--enable-unsafe-swiftshader', f'--remote-debugging-port={port}', f'--profile=test{n}', f'--server={server}']; a[1:1] = [] if os.environ.get('APP') else [D]
+    a = [EXE, '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', f'--remote-debugging-port={port}', f'--profile=test{n}', f'--server={server}']; a[1:1] = [] if os.environ.get('APP') else [D]
     q = subprocess.Popen(a, env={**os.environ, 'XDG_CONFIG_HOME': HOME}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(q.kill); return q
 def attach(p, port):
     for _ in range(80):

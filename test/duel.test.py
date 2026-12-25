@@ -26,7 +26,7 @@ with sync_playwright() as p:
     except Exception: pass
     ok('friend joins with the code', both('X.room&&X.room.mem.length') == [2, 2], both('X.room&&X.room.mem.length')); ok('friend sees the rules', B.evaluate("X.room.map==='neon'&&X.room.rules.wins===2&&X.room.rules.weapons[0][0]==='revolver'") and B.is_disabled('#r-map'))
     if not PEER:
-        ok('microphone turns on', all(g.evaluate("X.voice.enable(true)") for g in pages)); B.wait_for_timeout(2500); ok('voice connects between the two', all(x == 'connected' for x in both("[...X.voice.peers.values()].map(p=>p.pc.connectionState)[0]")), both("[...X.voice.peers.values()].map(p=>p.pc.connectionState)"))
+        ok('microphone turns on', all(g.evaluate("X.voice.enable(true)") for g in pages)); [B.wait_for_timeout(500) for _ in range(40) if not all(x == 'connected' for x in both("[...X.voice.peers.values()].map(p=>p.pc.connectionState)[0]"))]; ok('voice connects between the two', all(x == 'connected' for x in both("[...X.voice.peers.values()].map(p=>p.pc.connectionState)[0]")), both("[...X.voice.peers.values()].map(p=>p.pc.connectionState)"))
     A.click('#rstart')
     for g in pages: g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=90000)
     ok('both load the same map', both('X.game.map.id') == ['neon', 'neon']); A.wait_for_function("X.game.phase==='fight'", timeout=30000); B.wait_for_timeout(700)

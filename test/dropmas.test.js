@@ -1,7 +1,7 @@
 // The winter event: server time only, one present a day, each only once, kept for ever, and switched on and off by the server.
 process.env.NO_WARM = '1'; // the server works its maps out in advance, which would get in the way of exact timing here
 const assert = require('assert'), { spawn } = require('child_process'), WebSocket = require('ws'), fs = require('fs'), os = require('os'), path = require('path'), wait = ms => new Promise(r => setTimeout(r, ms));
-const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'meta', 'dropmas', 'hub']) require('../public/shared/' + f + '.js'); const M = DZ.Meta, DAY = 864e5, D = n => DZ.FEST.from + (n - 1) * DAY + 3600e3;
+const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'reboot', 'meta', 'dropmas', 'live', 'hub']) require('../public/shared/' + f + '.js'); const M = DZ.Meta, DAY = 864e5, D = n => DZ.FEST.from + (n - 1) * DAY + 3600e3;
 const ok = async (n, f) => { await f(); console.log('  ok  ' + n); }; console.log('dropmas');
 (async () => {
   await ok('fourteen presents, and every one of them exists', () => { assert.strictEqual(DZ.DROPMAS.length, 14); DZ.DROPMAS.forEach(([t, k], i) => { if (t === 'coins') return; assert(DZ.has(t, k), t + ':' + k); const c = DZ.COSMETICS[t][k]; assert.strictEqual(c.fest, i + 1); assert(!c.free && !c.cost && !c.pass && !c.lvl, 'only from the lodge'); }); });

@@ -1,5 +1,5 @@
 // Every mode, every map, map voting, teams, practice stations. Run: npm test
-const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'meta', 'dropmas', 'hub']) require('../public/shared/' + f + '.js');
+const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'reboot', 'meta', 'dropmas', 'live', 'hub']) require('../public/shared/' + f + '.js');
 const { BTN, WEAPONS } = DZ, ok = (n, f) => { f(); console.log('  ok  ' + n); }; console.log('modes');
 const conn = () => { const o = { ev: [], msgs: [], snap: d => { o.last = d; }, send: d => { o.msgs.push(d); if (d.m === 'e') o.ev.push(...d.e); else o[d.m] = d; } }; return o; };
 let seq = 1; const run = (m, t, cs = {}) => { for (let i = 0; i < t * 30; i++) { for (const p of m.humans()) { const c = cs[p.id] || {}; m.cmds(p.id, [[seq++, 1 / 30, c.f || 0, c.r || 0, c.yaw ?? p.yaw, c.pitch ?? 0, c.btn || 0, 0]]); } m.step(1 / 30); m.flush(); } };

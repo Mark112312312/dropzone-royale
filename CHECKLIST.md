@@ -2,6 +2,41 @@
 
 Ticked means it was built, run and tested. What was not tested is listed at the end.
 
+## Version 5.0: knocked, revived, rebooted, the owner's page and gifts
+
+Reviving
+- [x] Knocked players crawl with a proper animation, look around, mark enemies, call for help. They cannot shoot, build, edit, open things or switch weapons. A bar shows how long they have left; it stands still while somebody helps
+- [x] Reviving takes ten seconds with E, X or Square (every bind can be changed), with a bar on both screens, a kneeling animation and sounds. Letting go, walking off, shooting or being knocked stops it. 30 health, no shield
+- [x] Marks: the server checks that an enemy can really be seen before it tells the team
+
+Reboot Cards and Reboot Vans
+- [x] Cards where somebody was eliminated: in the world, on the map, with distance and time (270 seconds), collected by walking over them, kept by the team, never visible to enemies
+- [x] 96 vans on the seven Battle Royale maps, at every named place but two: own model with glass, tanks, terminal, dish, blue lights, a hologram, a ring that rises and spins, lightning, sparks, a beam, sounds, a sign with the time it still rests, an icon on the map
+- [x] Ten seconds to reboot everybody whose card was collected. 100 health, no shield, pickaxe, common pistol, 36 light ammo, 100 wood where building is on, nothing old. They glide down from above the van
+- [x] Two vans at once, repeated requests, enemies, leaving, storm and builds over a van: nobody returns twice or without a card
+- [x] Computer teammates fetch cards and use vans too
+- [x] Second Chance Duos and Squads, and as a rule in private matches: a whole team returns once, with a countdown, until a storm circle that can be set. The usual modes keep the usual rules
+- [x] Watching: a living teammate by itself, switching, own card, countdown, nearest van, back to the lobby with the party and the XP of the match
+
+The owner
+- [x] One owner, set up once with a code from the server's variables; password as scrypt hash, authenticator code, recovery codes, five tries, sessions that end, a log that only grows. Every action is checked by the server
+- [x] Dashboard with players, Drop Coins, gifts, cosmetics, Battle Pass, events, server, matches, moderation, log and the owner's own account
+- [x] Coins up to 1,000,000,000 per account, for one or many players, with a second question for large amounts
+- [x] Free gifts of everything, to players who are here or away, or to everybody
+- [x] Journal and ledger: purchases, gifts and coins happen completely or not at all, and never twice, also after a crash
+- [x] Dropmas dates and presents, extra XP, three special modes (Blitz Squads, Long Shot Duos, Shotgun Rush), free rewards, shop rotation by hand, eight cosmetics that wait for their release and two that only the owner can give away, announcements
+- [x] Kick, mute, ban (for hours or for good), lift a ban, reports from players, end a match, close the server for maintenance
+- [x] Every cosmetic for the owner's own player, and an OWNER badge that can be switched off. No advantage in matches
+
+Gifts between players
+- [x] Gift to a friend beside every price in the shop, for bundles and for the Battle Pass: friend, paper, message, price, send. Limits per day, level, age of the account and of the friendship can be set by the owner
+- [x] The present on the whole screen: eight papers, shaking, bursting open, light in the colour of the rarity, the item on the character, Equip Now and Claim, also with a controller
+
+Found and fixed on the way
+- [x] In public matches somebody could have sent own rules with the Play button (for example unlimited ammo). The server now ignores them
+- [x] Leaving a match while the team played on gave no XP. Now it does
+- [x] A climb that the server took back in the same moment could stop the picture (since 4.0). Fixed
+
 ## Version 4.0: big islands, clean start, climbing, dances, heroes and Dropmas
 
 Fixes
@@ -154,6 +189,10 @@ Version 1 (kept): menus, locker, shop, season, challenges, friends, profile, acc
 
 ## Not done or not proven
 
+- [ ] The owner's page was tested on this computer with real clicks and more than 30 server checks, not on Railway. It needs the volume and the setup code first, see docs/OWNER-SETUP.md
+- [ ] A real authenticator app has not scanned the QR code. A QR reader read it correctly, and codes made by the same standard were accepted
+- [ ] A banned player can start over with a new account, unless their connection is blocked too
+- [ ] Muting stops the voice chat between players of the updated game. There is no text chat to mute
 - [ ] The Railway service has no volume, so accounts are lost with every new version. See docs/PUT-IT-ONLINE.md
 - [ ] The installed Windows game has not been seen running on a real Windows computer. The installer was run here under Wine and put everything in place, but Wine cannot draw the game. The same app code was tested on Linux. The GitHub workflow tests it on real Windows
 - [ ] The installer is not signed, so Windows shows a warning the first time
