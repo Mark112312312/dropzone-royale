@@ -17,12 +17,16 @@ People who have the page or the app open get the new version by themselves. Do i
 
 ## Keep accounts when the server restarts
 
-Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels and Battle Pass progress live in those files. To keep them:
+Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels, Battle Pass progress **and opened Dropmas presents** live in those files. To keep them:
 
 1. Open your project on https://railway.com and right-click the `dropzone-royale1` box, then **Attach volume**.
 2. As the mount path, type `/data` and confirm. Railway restarts the server once.
 
 You only do this one time. Nothing else needs to change.
+
+## Switch Dropmas on or off
+
+Open `server/event.json` in your folder. `"dropmas"` can be `"auto"` (by date), `"on"` or `"off"`, and the two dates can be changed. Commit and push, and the server uses it. The same can be done without a push on Railway under **Variables**, with `DROPMAS`, `DROPMAS_START` and `DROPMAS_END`.
 
 ## The Windows installer
 

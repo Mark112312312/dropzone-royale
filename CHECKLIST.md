@@ -2,6 +2,49 @@
 
 Ticked means it was built, run and tested. What was not tested is listed at the end.
 
+## Version 4.0: big islands, clean start, climbing, dances, heroes and Dropmas
+
+Fixes
+- [x] Weapons from the waiting lobby: waiting now happens on an island of its own. When the dropship leaves, the server empties every bag, ammo, materials and shield, sets health to 100, ends emotes and effects, and deletes all waiting loot. Checked with four separate connections to the real server
+- [x] Floating loot: loot falls and settles when the floor, wall or crate under it is broken, edited or rebuilt, and is never placed inside walls or furniture. The clear cylinders are gone; a soft glow in the colour of the rarity takes their place
+- [x] Things on walls (signs, lights, balconies, roof tanks) fall with the wall they hang on
+- [x] Corner edits with three tiles, both sides: open to the full height of two tiles, with a brace, walked and sprinted through, same shape for bullets and players
+- [x] Two people who press Play at almost the same moment always land in the same public match
+
+Weather and surfaces
+- [x] Thin rain with splashes, none under roofs, wet ground, clouds, far lightning, snow that lies, slow changes from one weather to the next, a new storm wall
+- [x] Roughness maps for walls, roofs, wood, brick, concrete and metal, next to the normal maps
+
+50 players and matchmaking
+- [x] 50 places, trios, a waiting island with practice weapons, building, targets, the number of people and a countdown. `LOBBY_SECONDS` and `FILL_BOTS` on the server
+- [x] Computer players carry (AI) behind their name everywhere
+- [x] Private matches: map, number of players, waiting time, computer players on or off
+
+Maps
+- [x] Classic Island, Secret Agents Island (guards, keycards, vaults) and Superhero Island, about twice as wide as before, rotating by the hour next to the four older islands
+
+Climbing
+- [x] Walls of all materials, roofs, windows of houses and of edited walls, fences, containers, rocks, balconies, vaults over low things. Decided by the server, predicted by the player's own game, with the hands on the edge, four settings and a key of its own
+- [x] With 90 and 150 ms of delay each way: no jumping back, and a second player gets every part of the climb
+- [x] Refused: closed windows, solid walls, too small openings, no room above. Ends safely when the wall is broken or edited during the climb
+
+Dropship
+- [x] New ship, people seen jumping out, dive speed by looking down, glider that opens by itself, poses for falling, diving, gliding and landing, contrails
+
+Emotes and outfits
+- [x] 17 new emotes with 8 new tunes, seen and heard by others, smooth changes between poses, ended by moving, shooting, building, jumping or climbing
+- [x] 23 new outfits on seven body shapes, 3 back bling, 3 pickaxes, 2 gliders, 3 wraps, 5 contrails, a banner, 4 bundles, shop shelves for heroes and classics
+
+Dropmas
+- [x] Lodge from the main menu, 14 presents, one a day, by the server's clock, each once per account, missed ones stay open until the end
+- [x] Dates in `server/event.json` or the server's variables, on, off or automatic
+- [x] Winter lobby and maps: snow, decorated trees, lights, wreaths, snowmen, presents, frozen lakes, wrapped chests and supply drops, winter music
+
+Not tested, or not possible here
+- [ ] Two people on two computers in the finished version on Railway
+- [ ] A real Xbox, PlayStation or Switch controller (simulated ones pass)
+- [ ] Frames per second on a real graphics card. The test computer has none
+
 ## Version 3.2: graphics, Escape menu and controllers
 
 Graphics

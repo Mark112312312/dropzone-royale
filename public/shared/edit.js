@@ -13,15 +13,21 @@ const bits = l => l.reduce((m, [c, r]) => m | 1 << (r * 3 + c), 0);
 /* cutting a whole corner, or leaving only a corner, gives a clean diagonal. [column, row, solid corner of that tile] corners: 0 bottom left, 1 bottom right, 2 top left, 3 top right */
 const DIAG = new Map([
   [511 & ~bits([[0, 2], [1, 2], [0, 1]]), [[0, 1, 1], [1, 2, 1]]], [511 & ~bits([[2, 2], [1, 2], [2, 1]]), [[2, 1, 0], [1, 2, 0]]],
-  [511 & ~bits([[0, 0], [1, 0], [0, 1]]), [[0, 1, 3], [1, 0, 3]]], [511 & ~bits([[2, 0], [1, 0], [2, 1]]), [[2, 1, 2], [1, 0, 2]]],
+  /* a low corner is a way through, so the three chosen tiles open completely, two tiles high at the side, and a brace crosses the middle tile above them */
+  [511 & ~bits([[0, 0], [1, 0], [0, 1]]), [[1, 1, 3, .72]]], [511 & ~bits([[2, 0], [1, 0], [2, 1]]), [[1, 1, 2, .72]]],
   [bits([[1, 0], [2, 0], [2, 1]]), [[0, 0, 1], [1, 1, 1], [2, 2, 1]]], [bits([[0, 0], [1, 0], [0, 1]]), [[2, 0, 0], [1, 1, 0], [0, 2, 0]]],
   [bits([[0, 2], [1, 2], [0, 1]]), [[0, 0, 2], [1, 1, 2], [2, 2, 2]]], [bits([[2, 2], [1, 2], [2, 1]]), [[2, 0, 3], [1, 1, 3], [0, 2, 3]]]]);
 E.wallTris = m => DIAG.get(m) || null;
+/* corners of a cut tile, in tiles, and the two ends of its slope. The fourth number says how far across the tile the slope reaches */
+const CORN = [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]], [[0, 0], [0, 1], [1, 1]], [[1, 0], [1, 1], [0, 1]]], HYP = [[[1, 0], [0, 1]], [[0, 0], [1, 1]], [[0, 0], [1, 1]], [[1, 0], [0, 1]]], reach = (q, k, e) => [k === 2 && q[0] === 1 ? e : k === 3 && q[0] === 0 ? 1 - e : q[0], q[1]];
+E.triPts = ([c, r, k, e = 1]) => CORN[k].map(q => reach(q, k, e)).map(q => [c + q[0], r + q[1]]); E.triSlope = ([c, r, k, e = 1]) => HYP[k].map(q => reach(q, k, e)).map(q => [c + q[0], r + q[1]]);
+/* the tiles that are solid from edge to edge: all that are left, without those that a slope cuts through */
+E.solid = m => { const t = DIAG.get(m); if (t) for (const [c, r] of t) m &= ~(1 << (r * 3 + c)); return m; };
 /* two open tiles side by side, two high from the ground, make a round arch. c = its left column, r = the row where the curve starts */
 const ARCH = new Map([[511 & ~bits([[0, 0], [1, 0], [0, 1], [1, 1]]), { c: 0, r: 1 }], [511 & ~bits([[1, 0], [2, 0], [1, 1], [2, 1]]), { c: 1, r: 1 }]]);
 E.archOf = m => ARCH.get(m) || null; /* the curve is two tiles wide and one high, with full shoulders so a player fits under all of it. u: -1..1 across, returns the height 0..1 above row r */ E.ARCH = 3.2; E.archY = u => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), E.ARCH)), 1 / E.ARCH);
 /* is this side of a wall tile solid? side: 0 left, 1 right, 2 bottom, 3 top */
-E.wallSide = (m, c, r, side) => { if (c < 0 || r < 0 || c > 2 || r > 2) return false; if (m & 1 << (r * 3 + c)) return true; const A = ARCH.get(m); if (A && r === A.r && (c === A.c || c === A.c + 1)) return side === 3 || side === (c === A.c ? 0 : 1); const t = DIAG.get(m), q = t && t.find(k => k[0] === c && k[1] === r); if (!q) return false; return [[0, 2], [1, 2], [0, 3], [1, 3]][q[2]].includes(side); };
+E.wallSide = (m, c, r, side) => { if (c < 0 || r < 0 || c > 2 || r > 2) return false; if (E.solid(m) & 1 << (r * 3 + c)) return true; const A = ARCH.get(m); if (A && r === A.r && (c === A.c || c === A.c + 1)) return side === 3 || side === (c === A.c ? 0 : 1); const t = DIAG.get(m), q = t && t.find(k => k[0] === c && k[1] === r); if (!q) return false; return [[0, 2], [1, 2], [0, 3], [1, 3]][q[2]].includes(side); };
 /* the column of a doorway, or 0: two open tiles from the ground with a lintel above and a post beside them */
 E.doorOf = m => { if (DIAG.has(m)) return 0; for (let c = 0; c < 3; c++) { const open = m & (9 << c), top = m & (64 << c); if (open || !top) continue; const side = q => q < 0 || q > 2 || m & (1 << q) || m & (8 << q); if (side(c - 1) && side(c + 1)) return c + 1; } return 0; };
 

@@ -1,7 +1,7 @@
 # Renders the map pictures used on the voting, mode and loading screens from the real maps. Usage: python3 tools/previews.py [map ...]
 import sys, os, base64; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT + '/test')
 from browser import *
-SHOTS = { # map: camera x, height above ground, z, look at x, height, z, field of view, weather
+SHOTS = { 'classic': (-70, 44, 118, 24, 10, 6, 54, 'clear'), 'agents': (88, 46, 104, -4, 8, -6, 54, 'clear'), 'hero': (96, 44, 84, 0, 26, -20, 58, 'clear'), # map: camera x, height above ground, z, look at x, height, z, field of view, weather
  'island': (-60, 46, 130, 40, 8, 10, 52, 'clear'), 'desert': (-62, 26, 92, 34, 8, 6, 54, 'clear'), 'frost': (-40, 24, 150, 60, 24, -80, 54, 'snow'), 'city': (-46, 30, 46, 40, 16, -40, 62, 'clear'),
  'yard': (-34, 16, 36, 4, 2, -4, 56, 'clear'), 'neon': (-30, 11, 34, 6, 2, -6, 60, 'clear'), 'ruins': (-28, 12, 34, 4, 2, -4, 56, 'clear'), 'arena': (-34, 17, 34, 2, 1, -2, 58, 'clear'), 'box': (-11, 13, 12, 4, 0, -5, 72, 'clear'), 'boxice': (-11, 13, 12, 4, 0, -5, 72, 'clear'),
  'gulch': (-58, 22, 66, 0, 3, 0, 56, 'clear'), 'glacier': (-58, 22, 66, 0, 4, 0, 56, 'clear'), 'range': (-34, 34, 66, 8, 2, -20, 58, 'clear'), 'plot': (-26, 12, 40, 6, 0, -10, 58, 'clear') }

@@ -31,6 +31,10 @@ Starting over somewhere else needs: a host that runs Docker or Node.js 18+ and a
 | `DOWNLOAD_URL` | Address of the Windows installer, for the download page. On Railway the newest one from the GitHub releases is offered by itself |
 | `PUBLIC_URL` | The server's own https address. Only payments need it |
 | `MAX_PLAYERS` | 200 if it is missing |
+| `LOBBY_SECONDS` | How long the waiting island stays open before a public Battle Royale starts: 5 to 300, 30 if it is missing |
+| `FILL_BOTS` | `0` leaves empty places empty in public Battle Royale. Then a match only starts once two players or teams are there. Without it computer players fill them, and their names are marked in the match |
+| `DROPMAS` | `auto` follows the dates, `on` runs the event now, `off` switches it off |
+| `DROPMAS_START`, `DROPMAS_END` | Dates such as `2026-12-19` and `2027-01-11`. They count from midnight in Chicago |
 
 `render.yaml` does the same for Render. `.env.example` lists every setting.
 
@@ -68,6 +72,14 @@ The app connects to the server in `desktop/config.json` by itself, and keeps try
 
 Nobody gets stuck on a version that does not fit: the server stamps every game file with its contents, an open page loads itself again after an update, and the app opens the game from the server when the server has another version. `test/version.test.py` checks all of that.
 
+## Dropmas
+
+The winter event runs from 19 December 2026 to 10 January 2027. One present unlocks each day for fourteen days, and missed ones can be opened until the end. While it runs, the menu has a **Dropmas** page (the lodge), the lobby and the Battle Royale maps are in winter, and chests and supply drops are wrapped.
+
+To change the dates or switch it off, either edit `server/event.json` and push it, or set `DROPMAS`, `DROPMAS_START` and `DROPMAS_END` on the server. The variables win over the file. The server's own clock decides what is open. A player's clock is never used, and each present can be opened once per account. Moving the dates within the same year does not hand the presents out again.
+
+Presents are saved in the accounts, so they need a disk that survives restarts (see `docs/PUT-IT-ONLINE.md`).
+
 ## Payments (off)
 
 The free game, Drop Coins earned by playing, the shop and the Battle Pass work without any payment company. Buying Drop Coins with real money is built but switched off. To try it, create a [Stripe](https://stripe.com) account and set on the server:
@@ -88,9 +100,12 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | --- | --- |
 | `sim.js` | One match: health, damage, ammo, loot, building, storm, rounds, weather, results |
 | `edit.js` | Which shape every editing pattern makes, and which patterns are allowed |
-| `world.js` | Collision, ray casts, building grid, structure support, movement, crouching |
-| `map.js` `maps2.js` | The 14 maps, built from fixed numbers so everyone gets the same one |
-| `cosmetics.js` | Every outfit, pickaxe, emote and so on, the Battle Pass, quests, achievements |
+| `world.js` | Collision, ray casts, building grid, structure support, movement, crouching, falling and gliding |
+| `move.js` | Climbing: finding the edge, checking that there is room, the path over it, vaults and windows |
+| `wait.js` | The waiting island, the clean start on board the dropship, and loot that falls when its floor is gone |
+| `map.js` `maps2.js` `maps3.js` | The 17 maps, built from fixed numbers so everyone gets the same one. The three big islands are in `maps3.js` |
+| `dropmas.js` | The winter event: dates, presents, decorations |
+| `cosmetics.js` `cosmetics2.js` | Every outfit, pickaxe, emote and so on, the Battle Pass, quests, achievements |
 | `meta.js` | XP, levels, coins, shop rotation, rewards |
 | `hub.js` | Rooms, friends, invitations, ready, matchmaking, coming back after a lost connection |
 | `bots.js` `drills.js` | Computer players and the practice stations |
@@ -102,7 +117,10 @@ Each account is one file in `DATA_DIR/players`. Passwords are stored as scrypt h
 | `public/js/builds.js` | Boards, bricks and steel plates of player builds, how they assemble, crack and break; the drawing board and pencil |
 | `public/js/editor.js` | Edit mode, pre-edits and scroll reset |
 | `public/js/lobby.js` | Locker, shop, Battle Pass, quests, friends, profile, sign-in |
-| `public/js/wardrobe.js` `emotes.js` `pictures.js` | Cosmetic models, dances, thumbnails and loading screens |
+| `public/js/wardrobe.js` `heroes.js` `body2.js` `emotes.js` `dances.js` `pictures.js` | Outfits, bodies, dances, thumbnails and loading screens |
+| `public/js/ship.js` `weather.js` `loot.js` | Dropship, falling and contrails; rain, snow, wet ground and the storm; the glow of loot |
+| `public/js/lodge.js` `winter.js` | The Dropmas lodge, and what the event adds to the maps |
+| `public/js/songs2.js` `sounds2.js` | Music for the dances, the lodge and winter; newer sounds |
 
 **The server decides everything that matters.** Browsers send movement, aim and button presses. The server works out hits, damage, ammo, building, edits, eliminations, wins and XP, and rejects impossible input. You can only edit your own team's builds. Browsers predict their own movement and building so the game feels instant, and correct themselves if the server disagrees.
 
@@ -113,7 +131,7 @@ Without the server, the match server runs in a background thread on your own com
 | | |
 | --- | --- |
 | WASD, Shift, Alt | Move, sprint, walk |
-| Space, Left Ctrl, T | Jump and glider, crouch (press again to stand), slide |
+| Space, Left Ctrl, T | Jump, climb and glider, crouch (press again to stand), slide |
 | Mouse, R | Look, fire, aim; reload |
 | 1, 2 to 6, scroll | Pickaxe, weapon slots |
 | E | Open, pick up, doors, hold to revive |
@@ -125,6 +143,10 @@ Without the server, the match server runs in a background thread on your own com
 | Tab, M, B, P | Inventory, map, emotes, practice and creative tools |
 
 Everything can be changed under Settings > Keybinds.
+
+**Climbing.** Run or jump at the top edge of a wall, roof, window, fence, container, rock or balcony, and you pull yourself up. Low things are vaulted without losing speed. **Settings > Gameplay** has automatic climbing, hold jump, press jump, or a key of its own (also for controllers), and a switch for vaulting.
+
+**On the way down** look down to dive faster and ahead to travel further. The glider opens by itself 42 metres above the ground, or earlier with the jump key.
 
 **Escape** opens a small menu in the lobby and in a match: Resume, Settings, Return to Lobby (in a match) and Exit Game. In the app, Exit Game closes the program. In a browser it leaves the server and shows a title screen.
 
@@ -181,14 +203,17 @@ The see-through preview shows the shape before you confirm it. Settings > Gamepl
 ## Tests
 
 ```
-npm test               # rules, editing, matches, modes, online, accounts, friends, shop, payments
-npm run test:load      # 30 connections in one match
+npm test               # rules, climbing, editing, matches, modes, online, accounts, shop, payments, waiting island, loot, Dropmas
+npm run test:load      # 50 connections in one match
 npm run test:browser   # two browsers, two accounts and more. Needs Python with playwright installed
 python3 test/building.test.py  # 90s, ramp rushes, fast edits and two players building at once, with internet delay
 python3 test/desktop.test.py   # two windows of the desktop app
 python3 test/controller.test.py  # a simulated controller through every menu and a match
 python3 test/graphics.test.py    # every graphics option
 python3 test/escape.test.py      # the Escape menu, leaving and Exit Game
+python3 test/four.test.py        # climbing with real keys, the lodge, emotes between two players, winter maps
+python3 test/lagclimb.test.py 90 # climbing with 90 ms of delay each way while a second player watches
+python3 test/vault.test.py       # guards, the captain's keycard and a vault, with two players
 ```
 
 The font is Saira, under the SIL Open Font License (`public/vendor/fonts/OFL.txt`). three.js is under the MIT license. Everything else was made for this game.

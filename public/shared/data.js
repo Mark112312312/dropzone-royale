@@ -1,7 +1,7 @@
 // Game data shared by the server and the browser: weapons, items, cosmetics, tuning.
 (function (G) {
 const DZ = G.DZ = G.DZ || {};
-DZ.VERSION = '3.2.0'; DZ.NET = 4; /* NET changes when an old game and a new server could no longer understand each other */
+DZ.VERSION = '4.0.0'; DZ.NET = 5; /* NET changes when an old game and a new server could no longer understand each other */
 
 /* ---- maths ---- */
 DZ.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -65,7 +65,8 @@ DZ.PICK = { dmg: 20, str: 50, rate: .52, range: 2.7 };
 /* ---- healing ---- */
 DZ.ITEMS = {
   bandage: { n: 'Bandage', t: 2.6, hp: 15, cap: 75, stack: 15, drop: 5, r: 0 }, medkit: { n: 'Medkit', t: 7, hp: 100, cap: 100, stack: 3, drop: 1, r: 1 },
-  mini: { n: 'Mini shield', t: 1.9, sh: 25, cap: 50, stack: 6, drop: 3, r: 1 }, jug: { n: 'Shield jug', t: 4.2, sh: 50, cap: 100, stack: 3, drop: 1, r: 2 } };
+  mini: { n: 'Mini shield', t: 1.9, sh: 25, cap: 50, stack: 6, drop: 3, r: 1 }, jug: { n: 'Shield jug', t: 4.2, sh: 50, cap: 100, stack: 3, drop: 1, r: 2 },
+  key: { n: 'Vault keycard', key: 1, t: 0, stack: 1, drop: 1, r: 4 } };
 DZ.IIDS = Object.keys(DZ.ITEMS);
 
 /* ---- loot tables ---- */
@@ -78,14 +79,14 @@ DZ.STORM = [[75, 60, 185, 1], [60, 45, 108, 2], [45, 38, 58, 4], [35, 30, 28, 6]
 DZ.ZONE = [[5, 16, 30, 3], [4, 14, 21, 4], [3, 13, 14, 6], [3, 12, 8, 8], [3, 11, 4, 10], [2, 12, 0, 12]]; DZ.STORMS = { br: DZ.STORM, zonewars: DZ.ZONE, boxfight: [[45, 30, 6, 5], [20, 18, 0, 10]], duel: [[95, 40, 14, 5], [25, 25, 0, 10]] };
 /* cat: br = drop from the ship, arena = rounds, train = no result. team = players per team. cap = people allowed in one room */
 DZ.MODES = {
-  solo: { n: 'Solo', cat: 'br', d: 'Everyone for themselves. 30 players, one winner.', team: 1, br: 1, size: 30, cap: 4 }, duos: { n: 'Duos', cat: 'br', d: 'Teams of two. Revive your partner.', team: 2, br: 1, size: 30, cap: 2 }, squads: { n: 'Squads', cat: 'br', d: 'Teams of four.', team: 4, br: 1, size: 30, cap: 4 },
-  zero: { n: 'Zero Build', cat: 'br', d: 'Battle royale with no building at all. Use cover, climb ledges, aim well.', team: 1, br: 1, nobuild: 1, size: 30, cap: 4 }, zerosq: { n: 'Zero Build Squads', cat: 'br', d: 'Teams of four, no building.', team: 4, br: 1, nobuild: 1, size: 30, cap: 4 },
+  solo: { n: 'Solo', cat: 'br', d: 'Everyone for themselves. Up to 50 players, one winner.', team: 1, br: 1, size: 50, cap: 4 }, duos: { n: 'Duos', cat: 'br', d: 'Teams of two. Revive your partner.', team: 2, br: 1, size: 50, cap: 2 }, trios: { n: 'Trios', cat: 'br', d: 'Teams of three.', team: 3, br: 1, size: 50, cap: 3 }, squads: { n: 'Squads', cat: 'br', d: 'Teams of four.', team: 4, br: 1, size: 50, cap: 4 },
+  zero: { n: 'Zero Build', cat: 'br', d: 'Battle royale with no building at all. Use cover, climb ledges, aim well.', team: 1, br: 1, nobuild: 1, size: 50, cap: 4 }, zerosq: { n: 'Zero Build Squads', cat: 'br', d: 'Teams of four, no building.', team: 4, br: 1, nobuild: 1, size: 50, cap: 4 },
   '1v1': { n: '1v1', cat: 'arena', d: 'Private room with a friend. Pick the map, weapons and rules.', team: 1, round: 1, size: 2, cap: 2 }, buildfight: { n: 'Build Fights', cat: 'arena', d: 'Take the high ground. Full materials, first to five rounds.', team: 1, round: 1, size: 2, cap: 4 }, boxfight: { n: 'Box Fights', cat: 'arena', d: 'Four players in one walled box. Build, edit and shoot up close.', team: 1, round: 1, size: 4, cap: 4 }, zonewars: { n: 'Zone Wars', cat: 'arena', d: 'Eight players inside a storm that never stops moving.', team: 1, round: 1, size: 8, cap: 4 },
   practice: { n: 'Practice', cat: 'train', d: 'Six stations: aim, recoil, sniping, building, editing and movement.', team: 1, cap: 4 }, creative: { n: 'Creative', cat: 'train', d: 'Fly, build without limits, spawn anything.', team: 1, cap: 4 } };
 DZ.CATS = { br: 'Battle royale', arena: 'Arena', train: 'Training' };
 /* starting kits for the round modes */
 DZ.KITS = { buildfight: { weapons: [['pump', 3], ['ar', 2], ['tsmg', 2]], items: [['mini', 3]], wins: 5, mats: 500 }, boxfight: { weapons: [['pump', 3], ['tsmg', 2], ['ar', 2]], items: [['mini', 3]], wins: 5, mats: 500 }, zonewars: { weapons: [['ar', 3], ['combat', 3], ['tsmg', 3], ['hunt', 2]], items: [['mini', 6]], wins: 3, mats: 400 } };
-DZ.BRSIZE = 30;
+DZ.BRSIZE = 50;
 
 /* ---- cosmetics. cost in coins, lvl = unlocked at that level, free = owned from the start ---- */
 const C = DZ.COSMETICS = {
@@ -108,6 +109,8 @@ DZ.TINTS = [{ n: 'Original', c: null }, { n: 'Crimson', c: 0xb03038 }, { n: 'Cob
 DZ.defaultLook = () => ({ skin: 'ranger', back: 'pack', pick: 'field', glider: 'foil', tint: 0, wheel: ['wave', 'twostep', 'hype', 'laugh', 'sit', 'point', 'champ', ''] });
 DZ.cleanLook = l => { const o = DZ.defaultLook(); if (l && typeof l === 'object') { for (const k of ['skin', 'back', 'pick', 'glider']) if (typeof l[k] === 'string' && Object.prototype.hasOwnProperty.call(C[k], l[k])) o[k] = l[k]; o.tint = DZ.num(l.tint, 0, DZ.TINTS.length - 1) | 0; if (Array.isArray(l.wheel)) o.wheel = Array.from({ length: 8 }, (_, i) => DZ.EMOTES.includes(l.wheel[i]) ? l.wheel[i] : ''); } return o; };
 DZ.BOTNAMES = 'Marlow,Juniper,Sable,Rook,Tansy,Bristol,Odell,Wren,Calder,Piper,Fennick,Isla,Dorian,Hazel,Kit,Lorne,Maeve,Nico,Orla,Quill,Rusk,Saffron,Tobin,Una,Vesper,Wilder,Yara,Zeke,Ash,Bodie,Cleo,Dax,Ember,Flint,Greta,Hollis,Indie,Jett,Koda,Lark'.split(',');
+/* the weather of a match: a list of kinds from the map, one after the other, each blending into the next. Everyone works it out from the same seed and clock, so nobody sees rain where others see sun */
+DZ.weatherAt = (map, seed, t, fest) => { const kinds = map.weather.map(k => fest ? k === 'rain' ? 'snow' : k : k), R = DZ.rng(seed * 13 + 5), pick = not => { const l = kinds.filter(k => k !== not); return l.length ? R.pick(l) : kinds[0]; }; let a = R.pick(kinds), b = a, at = 0, len = 70 + R() * 50, n = 0; if (a === 'rain' || a === 'fog') a = b = pick(a); /* a match does not open in bad weather */ while (t > at + len && n++ < 60) { at += len; len = 85 + R() * 85; a = b; b = pick(a); } return { a, b, k: a === b ? 1 : DZ.clamp((t - at) / 22, 0, 1) }; };
 DZ.now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 if (typeof module !== 'undefined') module.exports = DZ;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

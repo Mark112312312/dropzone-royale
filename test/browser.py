@@ -1,8 +1,8 @@
 # Opens the real game in Chromium against the real server. Usage: python3 test/browser.py [part ...]
 import sys, time, subprocess, os, tempfile, json, atexit
 from playwright.sync_api import sync_playwright
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = '3988'; OUT = os.environ.get('SHOTS', '/tmp/shots'); os.makedirs(OUT, exist_ok=True)
-ERR = []
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = os.environ.get('TEST_PORT', '3988'); OUT = os.environ.get('SHOTS', '/tmp/shots'); os.makedirs(OUT, exist_ok=True)
+ERR = []; os.environ.setdefault('NO_WARM', '1')
 def serve(root=ROOT, data=None):
     s = subprocess.Popen(['node', root + '/server/index.js'], env={**os.environ, 'PORT': PORT, 'DATA_DIR': data or tempfile.mkdtemp()}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); atexit.register(s.kill); l = s.stdout.readline(); assert 'running at' in l, 'the server did not start: ' + l; return s
 sys.path.insert(0, ROOT + '/claude')

@@ -96,7 +96,7 @@ X.dressUp = (m, look, S, c, k) => { const { torso, head } = m, live = m.live = [
   const cl = (S.ex || []).find(e => e === 'cape' || e === 'cloak'); if (cl && !(look.back !== 'none' && look.back !== 'dunecape')) { const o = part(cl + k, CLOTH, t => t.add(cl === 'cape' ? cape(.44, .82, c.vest, c.acc) : cape(.5, .74, c.cloth, 0, true))); o.position.set(0, .54, .115); torso.add(o); live.push((t, a) => { o.rotation.x = .1 + sin(t * 1.8) * .025 + clamp(a.v * .07, 0, .75) + clamp(-(a.vy || 0) * .05, -.1, .7); }); }
   const h = look.hat; if (h && HATS[h]) { const y = TOP[S.head] ?? .28, w = WIDE[S.head] || 1, key = h + S.head; head.add(part('hat' + key, VM, q => HATS[h](q, y, w))); if (HATG[h]) { const o = part('hatg' + key, X.GLOWM, q => HATG[h](q, y, w)); head.add(o); if (h === 'halo') live.push(t => { o.position.y = sin(t * 1.6) * .012; }); } }
   m.g.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); };
-X.EXTRA = EXTRA;
+X.EXTRA = EXTRA; X.WK = { HGLOW, BGLOW, BLIVE, TOP, WIDE, cape, PGLOW, GGLOW, shaft, wrapG, rope, bar, tri, hot, both, ring, OCT, HEX, ARC, THIN, CLOTH, DARK, WD, K, K2, K3, get PAT() { return PAT; } }; /* heroes.js adds to these */
 
 /* ================= weapon wraps ================= */
 const css = c => '#' + c.toString(16).padStart(6, '0'), PAT = {

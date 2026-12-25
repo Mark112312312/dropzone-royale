@@ -1,6 +1,7 @@
 # Controllers, played through a simulated gamepad: finding it, every menu without a mouse, moving, shooting, building, editing, sensitivity, aim assist, vibration, own buttons and reconnecting.
 # This checks what the game does with what a browser reports. A real controller in the hand is still a separate test.
-import json
+import json, os
+os.environ['TEST_NOW'] = str(1797660000000 + 2 * 86400000 + 3600000) # day 3 of Dropmas
 from browser import *
 s = serve(); p = sync_playwright().start(); b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
 bad = 0
@@ -39,8 +40,11 @@ E("id=>{pads=[mkpad(id)]}", XB); run(80); ok('Xbox controller connected' in g.in
 tap(DOWN); ok(E('X.pad.on') and E("document.body.classList.contains('pad')"), 'the first press switches to the controller'); ok('Select' in g.inner_text('#padbar') and g.locator('#padbar svg').count() >= 4, 'the prompts appear', g.inner_text('#padbar'))
 print('menus'); ok(foc() != '', 'something is highlighted ' + foc())
 pages = []
-for i in range(8): tap(RB); pages.append(E('X.menu.page'))
-ok(pages == ['locker', 'shop', 'pass', 'quests', 'friends', 'profile', 'settings', 'play'], 'the right bumper walks through all pages', pages); tap(LB); ok(E('X.menu.page') == 'settings', 'the left bumper goes back')
+fest = E('!!(X.festi&&X.festi.on)')
+for i in range(9 if fest else 8): tap(RB); pages.append(E('X.menu.page'))
+ok(pages == [q for q in ['locker', 'shop', 'pass', 'lodge', 'quests', 'friends', 'profile', 'settings', 'play'] if q != 'lodge' or fest], 'the right bumper walks through all pages', pages); tap(LB); ok(E('X.menu.page') == 'settings', 'the left bumper goes back')
+if fest: # the lodge without a mouse
+    E("()=>X.menu.show('lodge')"); run(300); ok(E('X.lodge.on') and go('day-1'), 'the d-pad reaches a present in the lodge ' + foc()); tap(A); run(700); ok(E('X.profile.own.length') == 1, 'A opens it', E('X.profile.own')); ok(go('lo-bell'), 'and the bell'); tap(A); ok(E('X.lodge.on'), 'which rings'); E("()=>X.menu.show('settings')"); run(200)
 tabs = [E("document.querySelector('#pg-settings [aria-pressed=true]').id")]
 for i in range(5): tap(RT); tabs.append(E("document.querySelector('#pg-settings [aria-pressed=true]').id"))
 ok(tabs == ['st-video', 'st-audio', 'st-mouse', 'st-binds', 'st-pad', 'st-game'], 'the right trigger walks through the tabs', tabs); tap(LT); ok(E("document.querySelector('#pg-settings [aria-pressed=true]').id") == 'st-pad', 'the left trigger goes back')
@@ -48,7 +52,7 @@ ok(go('o-lookV'), 'the d-pad reaches a slider'); v0 = E('X.settings.v.pad.lookV'
 ok(go('o-invert'), 'and a switch'); tap(A); on = E('X.settings.v.pad.invert'); tap(A); ok(on and not E('X.settings.v.pad.invert') and foc() == 'o-invert', 'A turns it on and off'); ok(go('o-curve'), 'and a list'); tap(RIGHT); ok(E('X.settings.v.pad.curve') == 'linear' and foc() == 'o-curve', 'which changes with left and right'); tap(LEFT)
 y0 = E("document.getElementById('pg-settings').scrollTop"); E("AX(0,0,0,1)"); run(300); E("AX(0,0,0,0)"); ok(E("document.getElementById('pg-settings').scrollTop") > y0 + 50, 'the right stick scrolls'); tap(B_); ok(E('X.menu.page') == 'play', 'B goes back to the play page')
 tap(RB); ok(go('#pg-locker .it[data-k=quack]', 'css'), 'an outfit in the locker'); tap(A); run(250); ok(E('X.profile.look.skin') == 'quack', 'A puts it on'); tap(RT); ok(E("document.querySelector('#pg-locker .tabs [aria-pressed=true]').dataset.tab") == 'back', 'locker tabs'); tap(RB); ok(go('#pg-shop .it', 'css'), 'an item in the shop'); tap(A); ok(g.is_visible('#pg-shop .about'), 'shows what it is'); tap(B_)
-for i in range(5): tap(RB)
+for i in range(6 if fest else 5): tap(RB)
 ok(E('X.menu.page') == 'friends', 'friends page'); inp = 'fname'; ok(go(inp), 'the field for a friend'); tap(A); ok(g.is_visible('#osk'), 'opens a keyboard on the screen'); E("()=>X.pad.osk.put('')")
 for ch in 'pad7':
     go(f'#osk [data-k="{ch}"]', 'css'); tap(A)
@@ -82,6 +86,10 @@ E("B(1,1)"); run(80); e0 = G('!!G.edit'); run(140); e1 = G('!!G.edit'); E("B(1,0
 AIM = """([c,r])=>{const G=X.game,p=G.edit?G.edit.p:[...G.w.pieces.values()].find(p=>p.piece&&!p.world&&p.type==='wall');for(let k=0;k<5;k++){const s=DZ.shoulder(G.me,G.w),x=p.ix*4+(p.ax?0:(c+.5)*4/3),y=p.iy*3.2+(r+.5)*3.2/3,z=p.iz*4+(p.ax?(c+.5)*4/3:0),dx=x-s.x,dy=y-s.y,dz=z-s.z;G.view.yaw=Math.atan2(-dx,-dz);G.view.pitch=Math.atan2(dy,Math.hypot(dx,dz));G.view.sx=G.view.sy=0}}"""
 E(AIM, [1, 1]); run(60); E("B(7,1)"); run(90); E("B(7,0)"); run(60); m = G('G.edit&&G.edit.mask'); tap(B_, 40); run(400); w = E("N().find(p=>p.type==='wall').mask"); ok(m and w == m and w != 511, 'RT opens a tile and B confirms: a window in the wall', [m, w])
 E("X.settings.v.pad.editRelease=true"); E("B(1,1)"); run(230); E("B(1,0)"); E(AIM, [1, 0]); run(60); E("B(7,1)"); run(90); E("B(7,0)"); run(300); w2 = E("N().find(p=>p.type==='wall').mask"); ok(not G('!!G.edit') and w2 != w, 'confirm on release', [w, w2]); E("X.settings.v.pad.editRelease=false;X.settings.v.pad.resetRelease=true"); E("B(1,1)"); run(230); E("B(1,0)"); tap(LT, 60); run(350); ok(E("N().find(p=>p.type==='wall').mask") == 511 and not G('!!G.edit'), 'LT resets it, confirmed on release', E("N().find(p=>p.type==='wall').mask")); E("X.settings.v.pad.resetRelease=false"); E("X.settings.v.pad.hold=.4"); E("B(1,1)"); run(250); e0 = G('!!G.edit'); run(250); e1 = G('!!G.edit'); E("B(1,0)"); run(60); ok(not e0 and e1, 'a longer hold time waits longer'); tap(Y); run(60); ok(not G('!!G.edit'), 'Y cancels the edit'); E("X.settings.v.pad.hold=.15")
+print('climbing'); E("()=>{const G=X.game;G.exitBuild();G.act({a:'tool',op:'clear'});G.view.pitch=0;G.view.yaw=0}"); run(500); tap(B_); tap(RT, 40); run(600); tap(B_); run(300); y0 = G('G.me.y'); E("AX(0,-1,0,0)"); run(250); E("B(0,1)"); run(120); E("B(0,0)"); hold = 0; top = y0
+for i in range(24):
+    run(70); hold = max(hold, 1 if G('G.me.man') > 0 else 0); top = max(top, G('G.me.y'))
+E("AX(0,0,0,0)"); run(700); ok(hold and top > y0 + 3, 'stick forward and A: up onto a wall', [hold, top - y0]); E("()=>X.game.act({a:'tool',op:'clear'})"); run(900)
 print('emotes, map, inventory'); E("B(13,1)"); run(100); E("AX(0,0,0,-1)"); run(120); hot = E("[...document.querySelectorAll('#wheel button')].findIndex(b=>b.classList.contains('hot'))"); E("B(13,0)"); run(60); E("AX(0,0,0,0)"); run(100); ok(hot == 0 and G('G.em') == E('X.profile.look.wheel[0]'), 'D-Pad down opens the wheel, a stick chooses, letting go starts it', [hot, G('G.em')]); tap(A); run(500); tap(VIEW); ok(E('X.ui.panel') == 'map', 'View opens the map'); tap(VIEW); ok(not E('X.ui.panel'), 'and closes it'); tap(UP); run(60); ok(E('X.ui.panel') == 'inv', 'D-Pad up opens the inventory', E('X.ui.panel')); tap(B_); ok(not E('X.ui.panel'), 'B closes it'); y = G('G.me.y'); tap(UP, 260); ok(E('X.ui.panel') == 'tools', 'holding it opens the creative tools', E('X.ui.panel')); tap(B_); run(60)
 print('aim assist'); E("""()=>{const G=X.game;G.view.pitch=0;X.settings.v.pad.assist=1;window.foe={id:'foe',name:'Foe',team:99,bot:1,vis:true,alive:true,elims:0,buf:[],look:DZ.defaultLook(),a:{x:0,y:0,z:0,vx:0,vz:0,yaw:0,pitch:0,st:0,ground:true}};G.others=()=>{};G.players.set('foe',foe);G.act({a:'tool',op:'clear'})}"""); run(300); tap(RB); run(300)
 PUT = "([d,off])=>{const G=X.game,y=G.view.yaw,s=DZ.shoulder(G.me,G.w);foe.vis=true;foe.a.x=s.x-Math.sin(y+off)*d;foe.a.z=s.z-Math.cos(y+off)*d;foe.a.y=G.me.y}"

@@ -30,12 +30,12 @@ DZ.polyD = polyD;
 
 /* Shared builder that collects pieces, props and loot places */
 function kit(id, name, size, step, seed) {
-  const R = rng(seed), N = size / step, m = { id, name, size, step, N, H: new Float32Array((N + 1) * (N + 1)), pieces: [], props: [], pois: [], roads: [], river: [], chests: [], floor: [], spawns: [], water: null, ice: [], plazas: [], signs: [], look: 'flat', weather: ['clear'], bound: size / 2 - 2, sky: 'day', rects: [] };
+  const R = rng(seed), N = size / step, m = { id, name, size, step, N, H: new Float32Array((N + 1) * (N + 1)), pieces: [], props: [], pois: [], roads: [], river: [], chests: [], floor: [], spawns: [], water: null, ice: [], guards: [], vaults: [], lakes: [], plazas: [], signs: [], look: 'flat', weather: ['clear'], bound: size / 2 - 2, sky: 'day', rects: [] };
   const seen = new Set();
   m.R = R;
   m.at = (x, z) => { const u = clamp((x + size / 2) / step, 0, N - .0001), v = clamp((z + size / 2) / step, 0, N - .0001), i = u | 0, j = v | 0, f = u - i, g = v - j, w = N + 1, H = m.H, a = H[j * w + i], b = H[j * w + i + 1], c = H[(j + 1) * w + i], d = H[(j + 1) * w + i + 1]; return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
   m.pc = (type, ix, iy, iz, o = {}) => { const st = o.st || 'plaster', mat = DZ.STYLES[st], k = type === 'wall' ? 'w' + (o.ax || 0) : type, key = k + ix + ',' + iy + ',' + iz; if (seen.has(key)) return null; seen.add(key);
-    const p = { type, ix, iy, iz, ax: o.ax || 0, dir: o.dir || 0, mask: o.mask ?? DZ.FULL[type], st, tint: o.tint ?? 0xffffff, hp: o.hp || SHP[mat], anch: o.anch ? 1 : 0, door: 0 }; m.pieces.push(p); return p; };
+    const p = { type, ix, iy, iz, ax: o.ax || 0, dir: o.dir || 0, mask: o.mask ?? DZ.FULL[type], st, tint: o.tint ?? 0xffffff, hp: o.hp || SHP[mat], anch: o.anch ? 1 : 0, door: 0 }; if (o.nd) p.nd = 1; /* a doorway without a door */ if (m.solid) p.hp = m.solid; m.pieces.push(p); return p; };
   m.prop = (k, x, y, z, r = 0, s = 1, tint = 0xffffff) => { const p = { k, x, y, z, r, s, tint }; m.props.push(p); return p; };
   m.gprop = (k, x, z, r, s, tint) => m.prop(k, x, m.at(x, z), z, r, s, tint);
   const DOOR = [[1, 1 | 8], [2, 2 | 16], [3, 4 | 32]], WIN = 511 & ~16, WIDE = 511 & ~(8 | 16 | 32);
@@ -45,10 +45,10 @@ function kit(id, name, size, step, seed) {
     const gone = () => ruin && R() < ruin, sx = b.sx ?? (nx > 2 ? 1 + R.int(nx - 2) : 0), sz = b.sz ?? (nz > 1 ? 1 : 0), sd = b.sd ?? (nx > 2 ? 3 : 0);
     const d1 = b.door ?? R.int(nx), d2 = R.int(nx);
     for (let f = 0; f < fl; f++) { const y = l + f, g = !f;
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (f && i === sx && j === sz) continue; if (!g && gone()) continue; m.pc('floor', x + i, y, z + j, { st: floor, tint: b.ft ?? 0xffffff, anch: g }); }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (f && i === sx && j === sz) continue; if (!g && gone() && Math.abs(i - sx) + Math.abs(j - sz) !== 1 /* the stairs keep the floors they lead to */) continue; m.pc('floor', x + i, y, z + j, { st: floor, tint: b.ft ?? 0xffffff, anch: g }); }
       if (f < fl - 1 || b.toRoof) m.pc('ramp', x + sx, y, z + sz, { st: 'plank', dir: sd, anch: g });
-      const face = (ax, ix, iz, door) => { if (gone()) return; let mask = 511; if (door) mask = 511 & ~DOOR[1][1]; else if (glass && R() < .75) mask = WIDE; else if (R() < win) mask = R() < .3 ? WIDE : WIN; if (ruin && R() < ruin * 1.4) mask &= ~(1 << R.int(9)); m.pc('wall', ix, y, iz, { ax, st, tint, mask, anch: g }); };
-      for (let i = 0; i < nx; i++) { face(0, x + i, z, g && i === d1 && !under); face(0, x + i, z + nz, g && i === d2 && !under); }
+      const face = (ax, ix, iz, door) => { if (gone()) return; let mask = 511; if (door) mask = 511 & ~DOOR[1][1]; else if (glass && R() < .75) mask = WIDE; else if (R() < win) mask = R() < .3 ? WIDE : WIN; if (ruin && R() < ruin * 1.4) mask &= ~(1 << R.int(9)); m.pc('wall', ix, y, iz, { ax, st, tint, mask, anch: g, ...(door && b.nd ? { nd: 1 } : {}) }); };
+      for (let i = 0; i < nx; i++) { face(0, x + i, z, g && i === d1 && !under); face(0, x + i, z + nz, g && i === d2 && !under && !b.one); }
       for (let j = 0; j < nz; j++) { face(1, x, z + j, g && nx > 3 && j === 0 && !under); face(1, x + nx, z + j, false); }
       if (nx >= 4 && nz >= 2 && !b.open) for (let j = 0; j < nz; j++) if (!(j === sz && Math.abs(sx - 2) < 2)) m.pc('wall', x + (sx >= 2 ? 1 : 3), y, z + j, { ax: 1, st: 'plaster', tint: 0xefeae0, mask: j === 0 ? 511 & ~DOOR[1][1] : 511, anch: g });
       // loot places and furniture
@@ -59,10 +59,11 @@ function kit(id, name, size, step, seed) {
           const ez = j === 0 ? -1 : j === nz - 1 ? 1 : 0, ex = i === 0 ? -1 : i === nx - 1 ? 1 : 0; const doorish = g && ((j === 0 && i === d1) || (j === nz - 1 && i === d2));
           if (ez && !doorish) m.prop(k, cx + R.range(-.6, .6), cy, cz + ez * (1.78 - P[k].b[0][5] / 2), ez < 0 ? 0 : 2); else if (ex && !(g && nx > 3 && i === 0 && j === 0)) m.prop(k, cx + ex * (1.78 - P[k].b[0][5] / 2), cy, cz + R.range(-.5, .5), ex < 0 ? 1 : 3); } } }
     const top = l + fl;
-    if (roof === 'gable') for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const up = j < nz / 2; if (nz === 2) { if (!gone()) m.pc('ramp', x + i, top, z + j, { st: rst, tint: rt, dir: up ? 2 : 0 }); m.pc('floor', x + i, top, z + j, { st: 'plank' });
-      if (i === 0) m.pc('gab', x, top, z + j, { ax: 1, dir: up ? 2 : 0, st, tint }); if (i === nx - 1) m.pc('gab', x + nx, top, z + j, { ax: 1, dir: up ? 2 : 0, st, tint }); } }
+    /* a pitched roof over any even depth: each row climbs one storey further, up to the ridge */
+    if (roof === 'gable') for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const up = j < nz / 2, k = nz % 2 ? 0 : Math.min(j, nz - 1 - j); if (nz % 2 === 0 && !gone()) m.pc('ramp', x + i, top + k, z + j, { st: rst, tint: rt, dir: up ? 2 : 0 }); m.pc('floor', x + i, top, z + j, { st: 'plank' });
+      for (const [e, X] of [[i === 0, x], [i === nx - 1, x + nx]]) if (e) { for (let f = 0; f < k; f++) m.pc('wall', X, top + f, z + j, { ax: 1, st, tint, mask: f === 0 && j === nz / 2 - 1 ? WIN : 511 }); m.pc('gab', X, top + k, z + j, { ax: 1, dir: up ? 2 : 0, st, tint }); } }
     else if (roof === 'cones') for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { m.pc('floor', x + i, top, z + j, { st: 'plank' }); m.pc('cone', x + i, top, z + j, { st: rst, tint: rt }); }
-    else if (roof === 'flat') { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (b.toRoof && i === sx && j === sz) continue; if (gone()) continue; m.pc('floor', x + i, top, z + j, { st: rst, tint: rt }); }
+    else if (roof === 'flat') { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (b.toRoof && i === sx && j === sz) continue; if (gone() && !(b.toRoof && Math.abs(i - sx) + Math.abs(j - sz) === 1)) continue; m.pc('floor', x + i, top, z + j, { st: rst, tint: rt }); }
       if (!b.noPar) { for (let i = 0; i < nx; i++) for (const k of [z, z + nz]) if (!gone()) m.pc('wall', x + i, top, k, { ax: 0, st, tint, mask: 7 }); for (let j = 0; j < nz; j++) for (const k of [x, x + nx]) if (!gone()) m.pc('wall', k, top, z + j, { ax: 1, st, tint, mask: 7 }); }
       if (R() < .55 && !ruin) m.prop('ac', (x + nx - .6) * CELL, top * WH + .06, (z + .6) * CELL, R.int(4)); if (b.toRoof && R() < .8) m.chests.push([(x + .6) * CELL, top * WH + .08, (z + nz - .6) * CELL, R.int(4)]); } };
   /* Room dug below ground: floor one storey down, roof flush with the surface */
@@ -76,7 +77,7 @@ function kit(id, name, size, step, seed) {
 
 /* ---------------- the main island ---------------- */
 function island() {
-  const S = 768, m = kit('island', 'Kestrel Island', S, 2, 90210), R = m.R; m.water = 0; m.radius = 340; m.look = 'temperate'; m.weather = ['clear', 'clear', 'clear', 'rain', 'fog'];
+  const S = 768, m = kit('island', 'Kestrel Island', S, 2, 90210), R = m.R; m.water = 0; m.radius = 340; m.look = 'temperate'; m.weather = ['clear', 'clear', 'cloud', 'rain'];
   const POI = [ // name, x, z, radius, level
     ['Central Stacks', 20, 20, 66, 2], ['Kestrel Harbor', 236, 92, 50, 1], ['Maple Row', -204, 108, 58, 2], ['Barley Fields', 120, 216, 56, 1], ['Rustworks', 44, -112, 42, 2], ['Pinewatch', -216, -120, 36, 3], ['Hollow Creek', -20, 244, 40, 1],
     ['Lakeside Lodge', -52, -248, 24, 1], ['Summit Station', 178, -196, 16, 15], ['Kestrel Mine', 112, -168, 26, 3], ['Fuel Stop West', -164, 16, 18, 2], ['Fuel Stop East', 128, 56, 18, 2], ['Fuel Stop North', 124, -76, 18, 2], ['Overlook', 252, -60, 22, 4], ['Quiet Cove', -268, 0, 16, 1]];
@@ -159,7 +160,10 @@ function plot() { const m = flat('plot', 'Creative Plot', 256, 15, 'day'); borde
 const make = { island, yard, neon, ruins: rooftop, range, plot }, made = {};
 DZ.MAPS = { island: 'Kestrel Island', yard: 'Container Yard', neon: 'Neon Grid', ruins: 'Sunken Court', range: 'Training Ground', plot: 'Creative Plot' };
 
-DZ.getMap = id => made[id] || (made[id] = settle(make[id]()));
+/* fest: the same map in its winter dress */
+DZ.getMap = (id, fest) => { const br = DZ.addWait && DZ.POOL.br.includes(id), k = fest && br && DZ.decorate ? id + '*' : id; if (made[k]) return made[k]; let m = make[id](); if (br) m = DZ.addWait(m); if (k !== id) m = DZ.decorate(m); return made[k] = lay(settle(m)); };
+/* every loot place and chest gets a clear spot of its own: on the floor, not in the furniture or a wall. The second spot is for the ammo beside a gun */
+function lay(m) { if (!m.floor.length && !m.chests.length) return m; const w = new DZ.World(m), F = [], C = []; for (const f of m.floor) { const a = DZ.freeSpot(w, f[0], f[2], f[1], .32); if (!a) continue; let b = null; for (let i = 0; i < 8 && !b; i++) { const t = .32 + i * TAU / 8, q = DZ.freeSpot(w, a[0] + Math.cos(t) * .95, a[2] + Math.sin(t) * .95, a[1], .25, .1); if (q && !w.cast(a[0], a[1] + .4, a[2], (q[0] - a[0]) / .95, 0, (q[2] - a[2]) / .95, .95).s) b = q; } F.push([a[0], a[1] + .02, a[2], ...(b ? [b[0], b[1] + .02, b[2]] : [])]); } for (const c of m.chests) { const a = DZ.freeSpot(w, c[0], c[2], c[1], .62) || DZ.freeSpot(w, c[0], c[2], c[1], .5); if (a) C.push([a[0], a[1] + .01, a[2], c[3], c[4] || 0]); } m.floor = F; m.chests = C; return m; }
 /* loot placed in a ruined room whose floor is missing drops to whatever is below */
 function settle(m) { const F = new Set(m.pieces.filter(p => p.type === 'floor').map(p => p.ix + ',' + p.iy + ',' + p.iz)); for (const l of [m.floor, m.chests]) for (const s of l) { let y = Math.round((s[1] - .08) / WH); if (Math.abs(s[1] - .08 - y * WH) > .015) continue; const x = Math.floor(s[0] / CELL), z = Math.floor(s[2] / CELL), g = m.at(s[0], s[2]); while (!F.has(x + ',' + y + ',' + z) && y * WH > g + .3) y--; s[1] = F.has(x + ',' + y + ',' + z) ? y * WH + .08 : g + .05; } return m; }
 DZ.MK = { kit, noise, fbm, segD, polyD, flat, border, make, hash };
@@ -170,7 +174,7 @@ const RAREONLY = { heavy: 2, bolt: 2, semi: 2, rocket: 3, gl: 2, xbow: 1, autosg
 DZ.rollGun = (R, t) => { const T = DZ.LOOTW; let a = R() * Object.values(T).reduce((x, y) => x + y, 0), k = 'ar'; for (const w in T) if ((a -= T[w]) < 0) { k = w; break; } return { kind: 'w', k, r: Math.max(DZ.rollRar(R, t), RAREONLY[k] || 0), n: 1, mag: DZ.WEAPONS[k].mag }; };
 DZ.rollItem = R => { const k = R.pick(['bandage', 'bandage', 'mini', 'mini', 'mini', 'medkit', 'jug', 'jug']); return { kind: 'i', k, r: DZ.ITEMS[k].r, n: DZ.ITEMS[k].drop }; };
 DZ.genLoot = (map, seed) => { const R = rng(seed ^ 0x5bd1e995), loot = [], chests = []; let id = 1; const put = (o, x, y, z) => loot.push(Object.assign(o, { id: id++, x, y, z }));
-  for (const f of map.floor) { const a = R(); if (a < .12) continue; if (a < .62) { const g = DZ.rollGun(R, DZ.LOOTR.floor), am = DZ.WEAPONS[g.k].ammo; put(g, f[0], f[1], f[2]); put({ kind: 'a', k: am, r: 0, n: DZ.AMMO[am].drop }, f[0] + .9, f[1], f[2] + .3); } else if (a < .84) put(DZ.rollItem(R), f[0], f[1], f[2]); else put({ kind: 'm', k: R.pick(DZ.MATS), r: 0, n: 30 }, f[0], f[1], f[2]); }
-  map.chests.forEach((c, i) => { if (R() < .82) chests.push({ id: i + 1, x: c[0], y: c[1], z: c[2], r: c[3], type: 0, open: 0 }); }); return { loot, chests, next: id }; };
+  for (const f of map.floor) { const a = R(); if (a < .12) continue; if (a < .62) { const g = DZ.rollGun(R, DZ.LOOTR.floor), am = DZ.WEAPONS[g.k].ammo; put(g, f[0], f[1], f[2]); if (f.length > 3) put({ kind: 'a', k: am, r: 0, n: DZ.AMMO[am].drop }, f[3], f[4], f[5]); } else if (a < .84) put(DZ.rollItem(R), f[0], f[1], f[2]); else put({ kind: 'm', k: R.pick(DZ.MATS), r: 0, n: 30 }, f[0], f[1], f[2]); }
+  map.chests.forEach((c, i) => { if (R() < .82 || c[4]) chests.push({ id: i + 1, x: c[0], y: c[1], z: c[2], r: c[3], type: 0, open: 0, v: c[4] || 0 }); }); return { loot, chests, next: id }; };
 if (typeof module !== 'undefined') module.exports = DZ;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

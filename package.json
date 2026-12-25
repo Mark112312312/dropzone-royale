@@ -1,6 +1,6 @@
 {
   "name": "dropzone-royale",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "A 3D battle royale with building, eleven modes, 14 maps, 25 guns, accounts, friends, a locker, a Battle Pass and private rooms.",
   "license": "UNLICENSED",
   "private": true,
@@ -8,7 +8,7 @@
   "installer": "https://github.com/Mark112312312/dropzone-royale/releases/latest/download/DROPZONE-ROYALE-Setup.exe",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/world.test.js && node test/edit.test.js && node test/match.test.js && node test/modes.test.js && node test/online.test.js && node test/social.test.js",
+    "test": "node test/world.test.js && node test/climb.test.js && node test/edit.test.js && node test/match.test.js && node test/modes.test.js && node test/online.test.js && node test/social.test.js && node test/start.test.js && node test/late.test.js && node test/dropmas.test.js",
     "test:load": "node test/load.test.js",
     "test:browser": "cd test && python3 version.test.py && python3 building.test.py && python3 ui.test.py && python3 invite.test.py && python3 accounts.test.py && python3 upgrade.test.py && python3 duel.test.py && python3 duel.test.py peer && python3 together.test.py && python3 together.test.py peer && python3 royale.test.py && python3 peer_duos.test.py"
   },

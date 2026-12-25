@@ -94,7 +94,7 @@ with sync_playwright() as p:
                 if not good: ok(f'{mode} on {m}', False, info)
                 g.screenshot(path=f'{OUT}/mode-{mode}-{info["id"]}.png'); leave()
             ok(f'{mode} plays on {", ".join(done)}', len(set(done)) == len(done))
-        enter('solo', 'vote'); g.wait_for_selector('#vote .mcard'); n = g.locator('#vote .mcard').count(); vote(g, 'frost'); live(); ok('map voting: the winning map loads', n == 4 and E("X.game.map.id") == 'frost', (n, E("X.game.map.id"))); leave(); enter('solo', 'random'); live(); ok('random map', E("X.game.map.id") in ['island', 'desert', 'frost', 'city']); leave()
+        enter('solo', 'vote'); g.wait_for_selector('#vote .mcard'); n = g.locator('#vote .mcard').count(); vote(g, 'frost'); live(); ok('map voting: the winning map loads', n == 6 and E("X.game.map.id") == 'frost', (n, E("X.game.map.id"))); leave(); enter('solo', 'random'); live(); ok('random map', E("X.game.map.id") in E('DZ.POOL.br')); leave()
 
     if not ONLY or 'practice' in ONLY:
         print('practice stations'); enter('practice'); live(); hold = lambda key, ms: (k.down(key), W(ms), k.up(key)); n0 = E("Object.keys(DZ.DRILLS).length"); st = E("X.game.map.drills.map(d=>d.k)"); ok('six stations on the island', sorted(st) == sorted(E("Object.keys(DZ.DRILLS)")) and n0 == 6, st)

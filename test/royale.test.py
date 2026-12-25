@@ -12,7 +12,7 @@ with sync_playwright() as p:
     # frames are stepped by hand in real time; only a few are drawn at full size
     E("()=>{const r=X.ren.render.bind(X.ren);X.real=r;let t=performance.now();window.LOOP=setInterval(()=>{const n=performance.now(),d=Math.min(.1,(n-t)/1000);t=n;if(!X.game||!X.game.ready)return;const o=X.ren.render;X.ren.render=()=>{};try{X.game.frame(d);X.ui.frame(X.game,d)}finally{X.ren.render=o}},16)}")
     g.click('#play'); vote(g, 'island'); g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=90000); ok('pre-match lobby', E("X.game.phase") == 'lobby'); g.wait_for_timeout(1500); shot('br-lobby')
-    g.wait_for_function("X.game.phase==='bus'", timeout=30000); g.wait_for_timeout(2500); ok('30 players on board', E("X.game.left") == 30, E("X.game.left")); E("()=>{X.game.view.pitch=-.3}"); shot('br-ship')
+    g.wait_for_function("X.game.phase==='bus'", timeout=30000); g.wait_for_timeout(2500); ok('50 players on board', E("X.game.left") == 50, E("X.game.left")); E("()=>{X.game.view.pitch=-.3}"); shot('br-ship')
     # choose a chest that stands in the open near the flight path
     E("""()=>{const G=X.game,b=G.bus;let q=null,m=1e9;for(const c of G.chests.values()){const h=G.w.terrain(c.x,c.z);if(Math.abs(c.y-h)>1||G.w.roofAt(c.x,c.z,c.y+1,200)<190)continue;const L=Math.hypot(b[3],b[4]),t=((c.x-b[1])*b[3]+(c.z-b[2])*b[4])/L/L,d=Math.abs((c.x-b[1])*b[4]-(c.z-b[2])*b[3])/L;if(t>4&&t<b[6]-3&&d<m){m=d;q=c;G.jumpAt=Math.max(3.3,t-1.2)}}window.GOAL=q;window.STEER=setInterval(()=>{const G=X.game;if(!G||!G.alive||!GOAL)return;const m=G.me,dx=GOAL.x-m.x,dz=GOAL.z-m.z,d=Math.hypot(dx,dz);if(m.st===1){G.held.jump=G.t()-b[5]>G.jumpAt;return}G.held.jump=false;G.view.yaw=Math.atan2(-dx,-dz);G.view.pitch=m.st===2?-1:-.2;G.held.forward=d>(m.st?1.5:1.6);if(m.st===0&&G.near_&&G.near_.k==='c'&&!window.OPEN){window.OPEN=1;G.interact(true)}},40)}""")
     g.wait_for_function("X.game.me.st===2", timeout=40000); g.wait_for_timeout(900); shot('br-fall'); g.wait_for_function("X.game.me.st===3", timeout=20000); g.wait_for_timeout(700); shot('br-glide'); g.wait_for_function("X.game.me.st===0", timeout=40000); ok('jump, freefall, glider and landing', True); NEAR = "[...X.game.loot.values()].filter(l=>Math.hypot(l.x-GOAL.x,l.z-GOAL.z)<4.5).length"
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     while time.time() - t0 < 150 and E("X.game.alive"):
         E("""()=>{const G=X.game,m=G.me;let b=null,bd=70;for(const p of G.players.values()){if(p.id===G.id||!p.vis||!p.alive)continue;const d=Math.hypot(p.a.x-m.x,p.a.z-m.z);if(d<bd){bd=d;b=p}}if(b&&G.gun()){G.view.yaw=Math.atan2(-(b.a.x-m.x),-(b.a.z-m.z))+Math.atan2(.62,bd);G.view.pitch=Math.atan2(b.a.y+1.2-m.y-1.72,bd);G.held.fire=!G.held.fire;G.held.ads=bd>20;G.held.forward=bd>12}else{const s=G.storm;G.view.yaw=Math.atan2(-(s[4]-m.x),-(s[5]-m.z));G.held={forward:Math.hypot(s[4]-m.x,s[5]-m.z)>8,sprint:true};G.interact(true)}}"""); g.wait_for_timeout(160)
         if shots < 1 and E("X.game.held.fire&&[...X.game.players.values()].some(p=>p.vis&&p.id!==X.game.id&&Math.hypot(p.a.x-X.game.me.x,p.a.z-X.game.me.z)<30)"): shots += 1; shot('br-fight')
-    ok('match is live: storm and other players', E("X.game.storm[12]") == 1 and E("X.game.left") < 30, E("X.game.left"))
+    ok('match is live: storm and other players', E("X.game.storm[12]") == 1 and E("X.game.left") < 50, E("X.game.left"))
     if not E("X.game.alive"):
         g.wait_for_timeout(1500); shot('br-dead')
         try: g.wait_for_function("X.ui.panel==='end'", timeout=20000)
