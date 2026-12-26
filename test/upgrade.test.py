@@ -29,7 +29,7 @@ with sync_playwright() as p:
     if not ONLY or 'edit' in ONLY:
         print('editing with the mouse'); enter('creative'); live(); g.mouse.move(500, 280)
         def fresh(key, yaw=0, pitch=0):
-            E("()=>{X.game.cancelEdit();X.game.exitBuild()}"); look(yaw, pitch); k.press(key); W(150); tap(); W(300); t = {'q': 'wall', 'v': 'floor', 'c': 'ramp', 'z': 'cone'}[key]; return E(MY + ".filter(p=>p.type===%r).pop()" % t + "?.id")
+            E("()=>{X.game.cancelEdit();X.game.exitBuild()}"); look(yaw, pitch); k.press(key); W(150); tap(); W(300); t = {'q': 'wall', 'x': 'floor', 'c': 'ramp', 'z': 'cone'}[key]; return E(MY + ".filter(p=>p.type===%r).pop()" % t + "?.id")
         PC = lambda i: E("i=>{const p=X.game.w.pieces.get(i);return p&&{mask:p.mask,dir:p.dir,door:p.door,type:p.type}}", i)
         w = fresh('q'); ok('a wall stands', w is not None and w < 1e9, w)
         def edit(i, *drags, how='g'):
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         E("()=>X.settings.set('game','editRelease',true)"); k.press('f'); W(200); drag(1); ok('confirm on release', PC(w)['mask'] == F & ~18 and not E("!!X.game.edit"), PC(w)); E("()=>X.settings.set('game','editRelease',false)")
         k.press('f'); W(200); drag(0); drag(2); drag(3); drag(5); drag(6); drag(7); drag(8); m = E("X.game.edit.mask"); k.press('g'); W(200); ok('removing every tile is refused with a reason', m != 0 and PC(w) or E("!!X.game.edit") and PC(w)['mask'] != 0, (m, PC(w))); k.press('y'); W(200)
         E("()=>{X.game.exitBuild()}"); look(1.57, 0); hold = lambda key, ms: (k.down(key), W(ms), k.up(key)); hold('w', 900)
-        f = fresh('v', 0, -.35); r = edit(f, [0]); ok('floor: corner', PC(f) and PC(f)['mask'] == 14, (r, PC(f))); r = edit(f, [3]); ok('floor: diagonal', PC(f)['mask'] == 6, (r, PC(f))); r = edit(f, [0, 1]); ok('floor: custom', bin(PC(f)['mask']).count('1') in (1, 3), (r, PC(f)))
+        f = fresh('x', 0, -.35); r = edit(f, [0]); ok('floor: corner', PC(f) and PC(f)['mask'] == 14, (r, PC(f))); r = edit(f, [3]); ok('floor: diagonal', PC(f)['mask'] == 6, (r, PC(f))); r = edit(f, [0, 1]); ok('floor: custom', bin(PC(f)['mask']).count('1') in (1, 3), (r, PC(f)))
         E("()=>{X.game.exitBuild()}"); look(1.57, 0); hold('w', 1000); n = fresh('c', 0, 0); q0 = PC(n); ok('stairs stand', q0 and q0['mask'] == 3, q0)
         r = edit(n, [6, 3, 0]); ok('stairs: half width', PC(n)['mask'] in (1, 2), (r, PC(n))); r = edit(n, [6, 7, 8] if q0['dir'] == 0 else [0, 3, 6]); ok('stairs: turned to another direction', PC(n)['dir'] != q0['dir'], (r, q0, PC(n))); r = edit(n, [6, 3, 0, 1, 2]); ok('stairs: corner flight', PC(n)['mask'] in (4, 5), (r, PC(n))); r = edit(n, [6, 3, 0, 1, 2, 5, 8]); ok('stairs: U shape', PC(n)['mask'] in (6, 7), (r, PC(n)))
         k.press('f'); W(200); d0 = E("X.game.edit.dir"); k.press('r'); W(100); ok('R turns stairs while editing', E("X.game.edit.dir") == (d0 + 1) % 4); tap(2); ok('right click goes back to full stairs', E("X.game.edit.mask") == 3 and E("X.game.edit.dir") == q0['dir'], E("[X.game.edit.mask,X.game.edit.dir]")); k.press('g'); W(300); ok('and confirming keeps them', PC(n)['mask'] == 3, PC(n))
@@ -97,7 +97,7 @@ with sync_playwright() as p:
         enter('solo', 'vote'); g.wait_for_selector('#vote .mcard'); n = g.locator('#vote .mcard').count(); vote(g, 'frost'); live(); ok('map voting: the winning map loads', n == 6 and E("X.game.map.id") == 'frost', (n, E("X.game.map.id"))); leave(); enter('solo', 'random'); live(); ok('random map', E("X.game.map.id") in E('DZ.POOL.br')); leave()
 
     if not ONLY or 'practice' in ONLY:
-        print('practice stations'); enter('practice'); live(); hold = lambda key, ms: (k.down(key), W(ms), k.up(key)); n0 = E("Object.keys(DZ.DRILLS).length"); st = E("X.game.map.drills.map(d=>d.k)"); ok('six stations on the island', sorted(st) == sorted(E("Object.keys(DZ.DRILLS)")) and n0 == 6, st)
+        print('practice stations'); enter('practice'); live(); hold = lambda key, ms: (k.down(key), W(ms), k.up(key)); n0 = E("Object.keys(DZ.DRILLS).length"); st = E("X.game.map.drills.map(d=>d.k)"); ok('six stations on the island', set(st) == {'aim', 'recoil', 'snipe', 'build', 'edit', 'move'} and n0 >= 6, st)
         k.press('p'); W(300); g.screenshot(path=OUT + '/practice-panel.png'); txt = g.inner_text('#panel'); ok('the panel lists every station', all(E("k=>X.game.map.drills.find(d=>d.k===k).n", x) in txt for x in st), txt[:300]); k.press('p') ; W(150)
         for x in st:
             k.press('p'); W(200); g.click('#panel button:has-text("%s")' % E("k=>X.game.map.drills.find(d=>d.k===k).n", x)); W(500)

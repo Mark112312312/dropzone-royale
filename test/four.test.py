@@ -16,7 +16,7 @@ def client(name, clock=None, offline=False):
 wait = lambda g, ms: g.wait_for_timeout(ms)
 
 print('climbing with the keyboard')
-g = client(None, offline=True); E = g.evaluate; E("()=>X.net.play.send({m:'play',mode:'creative',rules:{diff:1}})"); g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=120000); wait(g, 1200)
+g = client(None, offline=True); E = g.evaluate; E("()=>X.net.play.send({m:'play',mode:'creative',map:'plot',rules:{diff:1}})"); g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=120000); wait(g, 1200)
 E("()=>{const G=X.game;G.view.yaw=0;G.view.pitch=0}"); wait(g, 200); g.keyboard.press('q'); wait(g, 250); E("()=>X.game.place()"); wait(g, 700); E("()=>X.game.exitBuild()"); y0 = E('X.game.me.y'); n = E("[...X.game.w.pieces.values()].filter(p=>!p.world).length"); ok(n == 1, 'a wall stands in front of me', n)
 def climb(keys, t=2600):
     for q in keys: g.keyboard.down(q)

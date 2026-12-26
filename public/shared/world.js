@@ -83,7 +83,7 @@ DZ.liftOnto = (w, p, pc, mine) => { if (pc.type === 'wall') return false; for (c
 /* ---------- movement ---------- */
 const B = DZ.BTN = { JUMP: 1, SPRINT: 2, CROUCH: 4, FIRE: 8, ADS: 16, WALK: 32, SLIDE: 64, BUILD: 128, USE: 256, SLEND: 512, MANT: 1024, VAULT: 2048 };
 DZ.RADIUS = .4;
-DZ.heightOf = p => p.kn || (p.man > 0 && p.climb && p.climb.kind > 1) ? .95 : p.man > 0 ? 1.45 : p.slide > 0 || p.cr ? 1.25 : 1.85;
+DZ.heightOf = p => p.st === 4 ? 1.12 : p.kn || (p.man > 0 && p.climb && p.climb.kind > 1) ? .95 : p.man > 0 ? 1.45 : p.slide > 0 || p.cr ? 1.25 : 1.85;
 DZ.newBody = (x = 0, y = 0, z = 0) => ({ x, y, z, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, st: 0, ground: true, cr: false, slide: 0, slideCd: 0, stam: 100, swim: false, jh: false, sh_: false, fly: false, kn: false, land: 0, spr: false, mv: 0, coy: 0, jb: 0, stun: 0, man: 0, climb: null, mcd: 0, mair: false });
 /* how movement feels. Speeds in metres a second. Changing these changes the server and every browser together. */
 DZ.MOVE = { run: 6.6, sprint: 9.4, walk: 3, crouch: 3.4, use: 3, swim: 4.8, down: 1.7, jump: 8.2, rise: 21, fall: 27, accel: [24, 9.5], brake: [30, 9], air: [7, 2.4], coyote: .09, buffer: .11, slide: 12, slideTime: 1.2, slideDrag: [3.1, .32] };
@@ -91,12 +91,12 @@ DZ.MOVE = { run: 6.6, sprint: 9.4, walk: 3, crouch: 3.4, use: 3, swim: 4.8, down
 DZ.stepBody = (p, c, w) => { let left = clamp(c.dt, 0, .1); p.yaw = c.yaw; p.pitch = c.pitch; p.land = 0; while (left > 1e-5) { const dt = Math.min(left, .025); left -= dt; sub(p, c, w, dt); } };
 /* players on the waiting island cannot leave it */
 function pen(p, w) { const q = w.pen, dx = p.x - q[0], dz = p.z - q[1], d = Math.hypot(dx, dz); if (d > q[2]) { p.x = q[0] + dx / d * q[2]; p.z = q[1] + dz / d * q[2]; } }
-function sub(p, c, w, dt) { move(p, c, w, dt); if (w.pen && p.st === 0) pen(p, w); }
+function sub(p, c, w, dt) { move(p, c, w, dt); if (w.pen && p.st === 0) pen(p, w); if (w.gates && w.map.gates) DZ.gate(p, w); }
 /* how steeply a falling player dives, 0..1, from where they look */ DZ.diveOf = pitch => clamp((-.12 - pitch) / .98, 0, 1);
 function move(p, c, w, dt) { const btn = c.btn, sy = Math.sin(p.yaw), cy = Math.cos(p.yaw); let wx = -sy * c.f + cy * c.r, wz = -cy * c.f - sy * c.r; const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; } const b = w.map.bound;
-  if (p.st === 1) return;
-  if (p.fly) { const sp = btn & B.SPRINT ? 26 : 13, k = 1 - Math.exp(-10 * dt); p.vx = mix(p.vx, wx * sp, k); p.vz = mix(p.vz, wz * sp, k); p.vy = mix(p.vy, ((btn & B.JUMP ? 1 : 0) - (btn & B.CROUCH ? 1 : 0)) * sp * .7, k); p.x = clamp(p.x + p.vx * dt, -b, b); p.z = clamp(p.z + p.vz * dt, -b, b); collide(p, w, 1.85); const g = w.floorAt(p.x, p.z, p.y); p.y = clamp(p.y + p.vy * dt, g, 160); p.ground = p.y <= g + .01; p.cr = false; return; }
-  if (p.st >= 2) { const g = Math.max(w.floorAt(p.x, p.z, p.y), w.water ?? -99), open = p.st === 3, jump = btn & B.JUMP; if (jump && !p.jh) p.st = open ? 2 : 3; p.jh = !!jump; if (p.y - g < 42) p.st = 3; const dive = DZ.diveOf(p.pitch), sp = p.st === 3 ? 15 + dive * 3 : 17 - dive * 5, fall = p.st === 3 ? -8.5 - dive * 4 : -27 - dive * 25 /* look down to drop faster, look ahead to travel further */, k = 1 - Math.exp(-2.6 * dt); p.vx = mix(p.vx, wx * sp, k); p.vz = mix(p.vz, wz * sp, k); p.vy = mix(p.vy, fall, 1 - Math.exp(-(p.st === 3 ? 4 : 1.6) * dt)); p.x = clamp(p.x + p.vx * dt, -b, b); p.z = clamp(p.z + p.vz * dt, -b, b); collide(p, w, 1.85); const ny = p.y + p.vy * dt, f = w.floorAt(p.x, p.z, p.y); if (ny <= f) { p.y = f; p.vy = 0; p.st = 0; p.ground = true; p.land = 1; } else if (w.water !== null && ny < w.water - 1) { p.y = w.water - 1.1; p.vy = 0; p.st = 0; p.land = 1; } else p.y = ny; return; }
+  if (p.st === 1) return; if (p.st === 4) return DZ.stepSeat(p, c, w, dt); /* in a car: cars.js */
+  if (p.fly) { const sp = btn & B.SPRINT ? 26 : 13, k = 1 - Math.exp(-10 * dt); p.vx = mix(p.vx, wx * sp, k); p.vz = mix(p.vz, wz * sp, k); p.vy = mix(p.vy, ((btn & B.JUMP ? 1 : 0) - (btn & B.CROUCH ? 1 : 0)) * sp * .7, k); p.x = clamp(p.x + p.vx * dt, -b, b); p.z = clamp(p.z + p.vz * dt, -b, b); collide(p, w, 1.85); const g = w.floorAt(p.x, p.z, p.y), top = w.map.indoor ? Math.max(g, w.roofAt(p.x, p.z, p.y + 1, p.y + 6) - 1.95) : 160; /* under the ground there is a ceiling */ p.y = clamp(p.y + p.vy * dt, g, top); p.ground = p.y <= g + .01; p.cr = false; return; }
+  if (p.st >= 2) return DZ.stepSky(p, c, w, dt, wx, wz, b); /* falling and gliding: sky.js */
   const M = DZ.MOVE; p.slideCd = Math.max(0, p.slideCd - dt); p.stun = Math.max(0, p.stun - dt); p.jb = Math.max(0, p.jb - dt); p.coy = p.ground ? M.coyote : Math.max(0, p.coy - dt); const sp0 = Math.hypot(p.vx, p.vz), wantCr = !!(btn & B.CROUCH), wantSl = !!(btn & B.SLIDE), moving = l > .1;
   const bed = w.floorAt(p.x, p.z, p.y); p.swim = w.water !== null && bed < w.water - 1.15 && p.y < w.water - .75; let H = DZ.heightOf(p);
   /* climbing, see move.js */
@@ -110,11 +110,11 @@ function move(p, c, w, dt) { const btn = c.btn, sy = Math.sin(p.yaw), cy = Math.
     const hold = p.ground || p.swim; let tx = wx * s, tz = wz * s, R = hold ? (moving ? M.accel : M.brake) : M.air; if (!hold) { if (!moving) { tx = p.vx * .985; tz = p.vz * .985; } else { const n = Math.hypot(wx, wz), al = (p.vx * wx + p.vz * wz) / n; if (al > s) { tx = wx / n * al; tz = wz / n * al; } } } /* speed from a slide or sprint carries through a jump */
     const dx = tx - p.vx, dz = tz - p.vz, d = Math.hypot(dx, dz), step = (R[0] + R[1] * d) * dt; if (d <= step || d < 1e-4) { p.vx = tx; p.vz = tz; } else { p.vx += dx / d * step; p.vz += dz / d * step; } }
   const j = !!(btn & B.JUMP); if (j && !p.jh) p.jb = M.buffer; if (p.jb > 0 && !p.kn) { if (p.swim) { p.vy = 7.2; p.y += .1; p.ground = false; p.swim = false; p.jb = 0; } else if (p.ground || p.coy > 0) { p.vy = M.jump; p.ground = false; p.coy = 0; p.jb = 0; if (p.slide > 0) { p.slide = 0; p.slideCd = .3; } p.jumped = true; } } p.jh = j;
-  H = DZ.heightOf(p); p.x = clamp(p.x + p.vx * dt, -b, b); p.z = clamp(p.z + p.vz * dt, -b, b); collide(p, w, H);
+  H = DZ.heightOf(p); p.x = clamp(p.x + p.vx * dt, -b, b); p.z = clamp(p.z + p.vz * dt, -b, b); collide(p, w, H); const cars = w.cars && w.cars.size; if (cars) DZ.carWalk(p, w, H);
   if (!p.ground && btn & B.MANT && c.f > .3 && p.vy < 7.9 && p.vy > -13 && DZ.tryClimb(p, w, { climb: 1, vault: sp0 > 5.2 })) return;
-  const g = w.floorAt(p.x, p.z, p.y); if (w.water !== null && g < w.water - 1.15 && p.y <= w.water - 1.1 && p.vy <= 0) { p.vy = 0; p.y = mix(p.y, w.water - 1.12, 1 - Math.exp(-8 * dt)); p.ground = false; p.slide = 0; p.swim = true; return; }
+  let g = w.floorAt(p.x, p.z, p.y); const pad = p.vy <= .5 && w.top && w.top.ref && w.top.ref.pad; if (cars) g = DZ.carFloor(p, w, g); if (w.water !== null && g < w.water - 1.15 && p.y <= w.water - 1.1 && p.vy <= 0) { p.vy = 0; p.y = mix(p.y, w.water - 1.12, 1 - Math.exp(-8 * dt)); p.ground = false; p.slide = 0; p.swim = true; return; }
   p.vy -= (p.vy > 0 ? M.rise : M.fall) * dt; let ny = p.y + p.vy * dt; if (p.vy > 0) { const r = w.roofAt(p.x, p.z, p.y + H * .75, ny + H); if (r < ny + H) { ny = Math.max(p.y, r - H - .01); p.vy = 0; } }
-  if (ny <= g || (p.ground && p.vy <= 0 && ny - g < .42)) { if (!p.ground) { p.land = -p.vy; if (p.land > 6) p.stun = Math.max(p.stun, clamp((p.land - 5) / 42, .06, .32)); } p.y = ny < g ? (p.ground ? g : Math.max(g, ny)) : g; p.vy = 0; p.ground = true; } else { p.ground = false; p.y = ny; } }
+  if (pad && !p.kn && ny <= g + .06) { p.padId = pad; return DZ.launch(p); } if (ny <= g || (p.ground && p.vy <= 0 && ny - g < .42)) { if (!p.ground) { p.land = -p.vy; if (p.land > 6) p.stun = Math.max(p.stun, clamp((p.land - 5) / 42, .06, .32)); } p.y = ny < g ? (p.ground ? g : Math.max(g, ny)) : g; p.vy = 0; p.ground = true; } else { p.ground = false; p.y = ny; } }
 function collide(p, w, H) { const R = DZ.RADIUS; for (let it = 0; it < 2; it++) for (const s of w.near(p.x - R, p.z - R, p.x + R, p.z + R)) {
     if (s.t) { const h = w.slope(s, p.x, p.z); if (h === null || h <= p.y + .8 || h - .15 >= p.y + H) continue; const over = p.y + H - h + .16;
       if (s.t === 2 && s.ref.mask !== 15 && s.y0 + WH / 2 - .16 >= p.y + H) { const e = .05, gx = (w.slope(s, Math.min(p.x + e, s.x1), p.z) ?? h) - (w.slope(s, Math.max(p.x - e, s.x0), p.z) ?? h), gz = (w.slope(s, p.x, Math.min(p.z + e, s.z1)) ?? h) - (w.slope(s, p.x, Math.max(p.z - e, s.z0)) ?? h), l = Math.hypot(gx, gz); if (l > 1e-4) { const m = Math.min(over / (WH / CELL), .3) + .002; p.x += gx / l * m; p.z += gz / l * m; continue; } } /* crouched under a lifted roof corner: the low side pushes back out */
@@ -122,6 +122,7 @@ function collide(p, w, H) { const R = DZ.RADIUS; for (let it = 0; it < 2; it++) 
     if (s.y1 <= p.y + .55 || s.y0 >= p.y + H) continue; const cx = clamp(p.x, s.x0, s.x1), cz = clamp(p.z, s.z0, s.z1), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d >= R) continue; p.bump = s;
     if (d > 1e-5) { p.x = cx + dx / d * R; p.z = cz + dz / d * R; } else { const o = [p.x - s.x0, s.x1 - p.x, p.z - s.z0, s.z1 - p.z], i = o.indexOf(Math.min(...o)); if (i === 0) p.x = s.x0 - R; else if (i === 1) p.x = s.x1 + R; else if (i === 2) p.z = s.z0 - R; else p.z = s.z1 + R; } } }
 
+DZ.collide = collide;
 /* where a thing lying at x,z would come to rest, coming from height y */
 DZ.restY = (w, x, z, y) => { const g = w.floorAt(x, z, y + .02, .14, .5); return w.water !== null && g < w.water ? w.water : g; };
 /* a free place to lie next to x,z: not in a wall, not in a cupboard, with something solid under it. null when there is none */
@@ -129,7 +130,7 @@ DZ.freeSpot = (w, x, z, y, r = .32, far = 1.7) => { const ok = (X, Z) => { const
   let q = ok(x, z); for (let k = 1; !q && k <= far / .28; k++) for (let i = 0; i < 8 && !q; i++) { const a = i / 8 * DZ.TAU + k * .7; q = ok(x + Math.cos(a) * k * .28, z + Math.sin(a) * k * .28); } return q; };
 
 /* The shot line of a third-person player: starts beside the head, exactly under the camera. */
-DZ.eyeH = p => p.kn ? .8 : p.slide > 0 || p.cr ? 1.22 : 1.72;
+DZ.eyeH = p => p.st === 4 ? .98 : p.kn ? .8 : p.slide > 0 || p.cr ? 1.22 : 1.72;
 DZ.shoulder = (p, w, off = .62) => { const y = p.y + DZ.eyeH(p), cx = Math.cos(p.yaw), cz = -Math.sin(p.yaw); const t = w.cast(p.x, y, p.z, cx, 0, cz, off + .25).t; const o = Math.max(0, Math.min(off, t - .25)); return { x: p.x + cx * o, y, z: p.z + cz * o }; };
 DZ.dirOf = (yaw, pitch) => { const c = Math.cos(pitch); return { x: -Math.sin(yaw) * c, y: Math.sin(pitch), z: -Math.cos(yaw) * c }; };
 if (typeof module !== 'undefined') module.exports = DZ;

@@ -19,6 +19,7 @@ def page(b, w=1280, h=720, ctx=None, offline=False, url=None, claude=False, **k)
 def pick(g, mode, play=True):
     'choose a mode on the mode screen, the way a player does'
     g.click('#nav-play'); g.click('#chmode'); g.click(f'.mcard[data-k="{mode}"]'); g.wait_for_timeout(120)
+    if mode == 'creative' and g.locator('.mcard[data-map=plot]').count(): g.click('.mcard[data-map=plot]'); g.wait_for_timeout(80) # these tests want the open field, not the hub
     if play: g.click('#mplay')
 def vote(g, map):
     g.wait_for_selector(f'#vote .mcard[data-map={map}]', timeout=15000); g.click(f'#vote .mcard[data-map={map}]')

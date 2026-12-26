@@ -2,6 +2,69 @@
 
 Ticked means it was built, run and tested. What was not tested is listed at the end.
 
+## Version 6.0: marks, Arena, cars, sound, anti-cheat, llamas, Box Fights, Reload, Creative hub, voice
+
+Marks, map, compass
+- [x] Marks for places, enemies, danger, loot with its rarity, cars and vans; in the world, on both maps, on the compass and in sound; checked and limited by the server; muted per player or altogether
+- [x] Markers on the big map with a click or the controller, zoom, moving the map; quick messages; people list
+- [x] Compass with degrees and marks of the team
+
+Skydiving and movement of the matches
+- [x] Dropship route, dive, steering, glider by itself or by hand, landing without damage, contrails, seen the same by others
+- [x] Inventory with swapping, dragging and preferred slots; damage numbers, shield break, storm map and warnings
+
+Sound
+- [x] Steps on ten kinds of ground, quieter and closer to real ones, softer when walking and crouching; walls and rooms muffle; distance per kind of sound; presets for headphones, speakers and night; a slider per group
+- [x] Signs for sounds (off by default): direction and kind only of what can be heard anyway, nothing about teammates, nothing behind the hearing distance
+- [x] New: music is made in small steps, so the first minute of a match no longer stutters
+
+Graphics
+- [x] New models with their own light and effects for cars, petrol stations, llamas, pads, rifts, vault doors, crowns, portals, Box Fight arenas and the hub
+- [x] Ferns, clover, mushrooms, twigs, pebbles, shells and dry stalks between the grass, on the beaches, in the desert and in the snow. The setting for grass decides how much. None of it can hide anybody
+
+Anti-cheat
+- [x] Server decides everything; impossible requests are refused and counted; aim that is hard to believe is only written down
+- [x] Evidence, cases, watch live, clear, pause from Arena and ban on the owner's page
+- [x] Enemies, chests, loot and rare things out of reach are not sent to the browser
+- [x] Every browser test ends with a check that honest play left nothing on the list
+
+Arena and Late Game
+- [x] Hype, ten divisions, bus fare, siphon, seasons, rewards, leaderboards, match history, players of about the same division together, numbers changed by the owner
+- [x] No Hype from private matches, practice, computer players or the same connection
+- [x] Late Game Solo, Duos, Trios with a full kit and a storm that starts small
+
+Cars
+- [x] Sedan, sports car, pickup, SUV: engine, gears by sound, grip, slides, slopes, crashes, damage with smoke and fire, passengers, seat switching, horn, lights, fuel, petrol pumps and cans, on the map; keys and controller
+- [x] Steered by the server, predicted by the driver's own game
+
+Things on the islands
+- [x] Exactly two Loot Llamas in every match, Launch Pads, Rift-to-Go for the whole team, vaults with their own keycards
+- [x] Victory Crowns: won, worn, dropped, picked up, counted, with an emote
+- [x] Two public islands that change every five minutes by the server's clock, with a countdown; running matches are left alone
+
+Small arenas and Reload
+- [x] Box Fights 1v1, 2v2, 3v3, 4v4 and Free For All in four original arenas and five sizes, new in every round
+- [x] Dropzone Reload Duos and Squads on an island of its own; Play again on the result screen
+
+Creative
+- [x] The Underworks: hub with twelve portals, racks in every rarity, practice halls, parkour, two 1v1 rooms, settings, rights, Reset Builds, saved buildings. **There was no underground map in the project before.** Creative was an open field, which is still there
+- [x] Bags are emptied on the way out; nothing gets into a match
+
+Voice
+- [x] Off by default. Party, team and people nearby, decided by the server; push-to-talk and open microphone; devices; who speaks; mute, block, parent lock
+- [x] Support for a relay with passwords that end after six hours
+
+Found and fixed on the way
+- [x] Offline play did not start any match for a while during this update: the background worker loaded two files in the wrong order. A test now compares all lists
+- [x] A friend on the ground next to a car: E got into the car. Reviving now comes first
+- [x] Holding E goes on reviving after a push
+
+Not tested, or not possible here
+- [ ] Anything of 6.0 on Railway. It has to be uploaded first
+- [ ] Two people in two houses, above all for voice chat. The sound was measured between browsers on one computer
+- [ ] A voice relay. The passwords were checked against the rule coturn uses, but no relay was at hand
+- [ ] A real controller, a real microphone and headset, a real graphics card, a real Windows computer
+
 ## Version 5.0: knocked, revived, rebooted, the owner's page and gifts
 
 Reviving
@@ -189,17 +252,19 @@ Version 1 (kept): menus, locker, shop, season, challenges, friends, profile, acc
 
 ## Not done or not proven
 
-- [ ] The owner's page was tested on this computer with real clicks and more than 30 server checks, not on Railway. It needs the volume and the setup code first, see docs/OWNER-SETUP.md
+- [ ] The owner's page was tested on this computer with real clicks and more than 30 server checks, not on Railway. It needs the setup code first, see docs/OWNER-SETUP.md
 - [ ] A real authenticator app has not scanned the QR code. A QR reader read it correctly, and codes made by the same standard were accepted
 - [ ] A banned player can start over with a new account, unless their connection is blocked too
 - [ ] Muting stops the voice chat between players of the updated game. There is no text chat to mute
-- [ ] The Railway service has no volume, so accounts are lost with every new version. See docs/PUT-IT-ONLINE.md
 - [ ] The installed Windows game has not been seen running on a real Windows computer. The installer was run here under Wine and put everything in place, but Wine cannot draw the game. The same app code was tested on Linux. The GitHub workflow tests it on real Windows
 - [ ] The installer is not signed, so Windows shows a warning the first time
 - [ ] Payments were tested with made-up Stripe messages, never against Stripe itself
 - [ ] Two people in two houses. All tests ran on one computer
 - [ ] Frame rate on a real graphics card has not been measured
 - [ ] No reset by email. The recovery code is the only way back in
-- [ ] Voice chat has no relay server, so it can fail between strict networks
+- [ ] Voice chat has no relay server yet, so it can fail between strict networks, and the people you talk to could find out your internet address. How to add one: docs/PUT-IT-ONLINE.md
+- [ ] Passengers in cars cannot shoot
+- [ ] Islands of your own cannot be made or published. Creative saves your buildings, in your own browser
+- [ ] Anti-cheat makes cheating harder, not impossible
 - [ ] Touch controls work but aiming and editing are much harder than with a mouse
-- [ ] No replays, attachments, vehicles to drive or ranked play
+- [ ] No replays or attachments

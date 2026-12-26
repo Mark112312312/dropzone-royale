@@ -1,5 +1,5 @@
 // Runs the match server inside the browser, off the main thread. Used for offline play and for hosting a friend.
-importScripts(...['data.js', 'cosmetics.js', 'cosmetics2.js', 'map.js', 'maps2.js', 'maps3.js', 'edit.js', 'world.js', 'move.js', 'sim.js', 'bots.js', 'drills.js', 'wait.js', 'reboot.js', 'meta.js', 'dropmas.js', 'live.js', 'hub.js'].map(f => f + location.search)); /* the same version stamp as the page */
+importScripts(...['data.js', 'cosmetics.js', 'cosmetics2.js', 'map.js', 'maps2.js', 'maps3.js', 'edit.js', 'world.js', 'move.js', 'sky.js', 'sim.js', 'bots.js', 'drills.js', 'wait.js', 'reboot.js', 'ping.js', 'cars.js', 'extras.js', 'boxes.js', 'creative.js', 'arena.js', 'reload.js', 'meta.js', 'dropmas.js', 'live.js', 'hub.js', 'ranks.js'].map(f => f + location.search)); /* the same version stamp as the page */
 let hub = null, last = 0;
 const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b & 31]).join(''); };
 const store = DZ.localStore(rand, (k, p) => postMessage({ save: k, p }));

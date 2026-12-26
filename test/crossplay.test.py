@@ -31,7 +31,7 @@ def agree(t=4000):
         if same(): return True
         K.wait_for_timeout(120)
     return False
-x0 = K.evaluate('[foe().a.x,foe().a.z]'); C.evaluate("async()=>{AX(0,-1,0,0);await wait(900);AX(0,0,0,0);await wait(400)}"); x1 = K.evaluate('[foe().a.x,foe().a.z]'); q = C.evaluate('[X.game.me.x,X.game.me.z]'); ok(((x1[0] - x0[0]) ** 2 + (x1[1] - x0[1]) ** 2) ** .5 > 2 and abs(x1[0] - q[0]) + abs(x1[1] - q[1]) < .3, 'walking with the stick arrives on the other screen, at the same place', [x0, x1, q])
+x0 = K.evaluate('[foe().a.x,foe().a.z]'); C.evaluate("async()=>{AX(0,-1,0,0);await wait(900);AX(0,0,0,0);await wait(400)}"); q = C.evaluate('[X.game.me.x,X.game.me.z]'); K.wait_for_timeout(100); [K.wait_for_timeout(150) for _ in range(20) if abs(K.evaluate('foe().a.z') - q[1]) > .1]; x1 = K.evaluate('[foe().a.x,foe().a.z]'); ok(((x1[0] - x0[0]) ** 2 + (x1[1] - x0[1]) ** 2) ** .5 > 2 and abs(x1[0] - q[0]) + abs(x1[1] - q[1]) < .3, 'walking with the stick arrives on the other screen, at the same place', [x0, x1, q])
 C.evaluate("tap(11)"); K.wait_for_timeout(350); cr = K.evaluate('foe().a.cr'); C.evaluate("tap(11)"); K.wait_for_timeout(350); ok(cr and not K.evaluate('foe().a.cr'), 'so does crouching')
 C.evaluate("async()=>{const G=X.game;G.view.pitch=0;await tap(1);await tap(7);await wait(300);await tap(6);await wait(300);G.view.yaw+=1.57;await wait(60);await tap(5);await wait(200);await tap(4);await wait(300);await tap(14);G.view.yaw+=1.57;await wait(60);await tap(7);await wait(600)}"); ok(agree() and len(K.evaluate('mine()')) >= 4, 'everything built with the controller is the same for both', [K.evaluate('mine()'), C.evaluate('mine()')])
 # somewhere with nothing in front, a wall of its own

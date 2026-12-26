@@ -61,7 +61,6 @@ M.stepReboot = function (dt) { if (!this.br || this.phase === 'lobby' || this.ph
 M.act2 = function (p, a) { const live = p.alive && !p.kn && p.st === 0; switch (a.a) {
     case 'van': if (a.on && live) this.vanOn(p, num(a.id, 0, 99, 0) | 0); else this.vanOff(p); break;
     case 'card': { const c = this.cards.get(a.id); if (live && c && Math.hypot(c.x - p.x, c.z - p.z) < 3 && Math.abs(c.y - p.y) < 2.6) this.takeCard(p, c); break; }
-    case 'ping': { if (!p.alive || p.st === 1 || (this.t - (p.pgT || -9)) < .5) return; p.pgT = this.t; const e = { x: p.x, y: p.y + DZ.eyeH(p), z: p.z }; let q = this.players.get(a.id), at = null; if (q && q.alive && q.team !== p.team) { /* only somebody who can really be seen from here */ const dx = q.x - e.x, dy = q.y + (q.kn ? .4 : 1.1) - e.y, dz = q.z - e.z, d = Math.hypot(dx, dy, dz); if (d < 320 && this.w.cast(e.x, e.y, e.z, dx / d, dy / d, dz / d, d).t >= d - .7) at = [q.x, q.y, q.z]; } const foe = !!at; if (!at) { const x = num(a.x, -2e3, 2e3), y = num(a.y, -50, 400), z = num(a.z, -2e3, 2e3); if (Math.hypot(x - p.x, z - p.z) > 420) return; at = [x, y, z]; } this.team(p.team, ['pg', p.id, foe ? 1 : 0, ...at.map(r2)]); break; }
     case 'help': if (p.alive && p.kn && this.t - (p.hcT || -9) > 3) { p.hcT = this.t; this.team(p.team, ['hc', p.id]); } break; } };
 /* a card or a revive ends the moment its player is knocked, is out, or goes */
 M.handsOff = function (p) { p.rev = 0; p.revT = 0; this.vanOff(p); };

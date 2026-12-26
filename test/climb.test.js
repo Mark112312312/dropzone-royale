@@ -1,5 +1,5 @@
 // Climbing, vaulting and going through windows: where it works, where it must not, and that nobody can cheat with it.
-const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sim', 'bots', 'drills', 'wait', 'reboot', 'meta', 'dropmas', 'live']) require('../public/shared/' + f + '.js');
+const assert = require('assert'); const DZ = require('../public/shared/data.js'); for (const f of ['cosmetics', 'cosmetics2', 'map', 'maps2', 'maps3', 'edit', 'world', 'move', 'sky', 'sim', 'bots', 'drills', 'wait', 'reboot', 'ping', 'cars', 'extras', 'boxes', 'creative', 'arena', 'reload', 'meta', 'dropmas', 'live']) require('../public/shared/' + f + '.js');
 const { World, stepBody, newBody, BTN, CELL, WH } = DZ, ok = (n, f) => { f(); console.log('  ok  ' + n); }, ALL = BTN.MANT | BTN.VAULT, plot = () => new World(DZ.getMap('plot')), add = (w, s) => w.addPiece({ mask: DZ.FULL[s.type], dir: 0, ax: 0, hp: 100, max: 100, st: 'wood', mat: 'wood', team: 1, ...s });
 console.log('climbing');
 /* run towards -z from z0, press jump at zj, and write everything down */

@@ -4,14 +4,11 @@ Only you can set it up, because only you can change the variables of your Railwa
 
 Do the steps in this order. It takes about five minutes.
 
-## 1. Give the server permanent storage (once)
+## 1. Permanent storage
 
-Without this, your owner account, all player accounts, coins and gifts are gone after every restart or update.
+You already did this: your service has a volume at `/data`. Accounts, coins, gifts and your owner account stay there after every restart and update. Nothing to do.
 
-1. Open your project on https://railway.com.
-2. Right-click the empty background, choose the option to create a **Volume**, and pick the service `dropzone-royale1`.
-3. As the mount path, type exactly `/data`.
-4. Press **Deploy** when Railway shows the change. The server restarts once.
+An owner account that was made **before** the volume existed is gone. Then do steps 2 and 3 once more.
 
 ## 2. Create a setup code
 
@@ -58,5 +55,7 @@ In Railway, under **Variables**, set `OWNER_SETUP_CODE` to a **new** text and ad
 | Server Management | Waiting time, computer players, Reboot Vans, limits for gifts between players, closing for maintenance |
 | Match Management | See and end running matches |
 | Moderation | Reports from players, everybody who is banned or muted |
+| Anti-Cheat | Everybody the server noticed, with the evidence, what was done, and buttons to watch, clear, keep out of Arena or ban |
+| Arena | Hype for eliminations, survival, placement and wins, bus fare, division limits |
 | Activity Logs | Everything you did, and every try to sign in |
 | My account | Your player, the OWNER badge, password, recovery codes, where you are signed in |

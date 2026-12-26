@@ -42,7 +42,8 @@ P.letGo = () => { for (const l of down.values()) { clearTimeout(l.t); for (const
 addEventListener('blur', () => { P.letGo(); P.away = true; }); addEventListener('focus', () => { P.away = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) P.letGo(); });
 
 /* ================= buttons in the game ================= */
-const BUILD = ['wall', 'floor', 'ramp', 'cone'], ctx = g => ({ combat: 'c', build: 'b', edit: 'e' })[g.ctx()];
+const BUILD = ['wall', 'floor', 'ramp', 'cone'], ctx = g => ({ combat: 'c', build: 'b', edit: 'e', car: 'd' })[g.ctx()];
+/* how far a trigger is pressed, 0 to 1, for gas and brake */ P.value = id => { const c = S.v.pb[id]; if (!c || !P.on || mute.has(num(c))) return 0; const v = st.b[num(c)] || 0; return v < .06 ? 0 : clamp((v - .06) / .86, 0, 1); };
 const start = (l, a) => { const g = G(); P.log.push(a); if (P.log.length > 40) P.log.shift(); if (a === 'pause') { U.pause(); return; }
   if (a === 'use') { if (!g || U.blocking()) return; const t = g.canAct() && g.target(); a = t && !t.off ? 'interact' : 'reload'; if (a === 'reload' && g.build) return; } if (a === 'sprint' && X.opt('tSprint') && g) { if (U.blocking()) return; P.sprint = !P.sprint; if (P.sprint && g.crOn && g.me.slide <= 0) g.crOn = false; return; }
   /* without building at once, the first press picks a piece and the next one places it */
@@ -106,7 +107,7 @@ P.step = dt => { const pads = list(), k = pads.map(g => g.index + g.id).join('|'
   if (P.capture) { const e = edge.find(q => q[1] && q[0] !== 16); if (e) { const f = P.capture; P.capture = null; mute.add(e[0]); f('B' + e[0]); } return; }
   const Ls = layer(), inMenu = !!Ls; if (inMenu !== P.menu) { P.menu = inMenu; if (inMenu) { P.letGo(); for (const e of edge) if (e[1]) mute.delete(e[0]); dir = 'x'; rep = 9; } else { for (const [i, on] of edge) if (on) mute.add(i); barK = 'x'; bar(); } }
   if (inMenu) { cur(Ls); for (const [i, on] of edge) if (on) { menuBtn(layer() || Ls, i); if (!layer()) { mute.add(i); break; } } const N = layer(); if (N) { if (dir === 'x') { dir = ''; rep = .2; } steer(N, dt); } bar(); return; }
-  if (!g) return; for (const [i, on] of edge) on ? press(i) : lift(i); if (P.menu || layer()) return;
+  if (!g) return; if (U.panel === 'map' && U.mapPad) { const q = U.mapPad(g, edge, R, st.b, dt); if (q) { for (const i of q) { lift(i); if (U.panel !== 'map') mute.add(i); } for (const [i, on] of edge) if (!q.has(i)) on ? press(i) : lift(i); if (U.panel === 'map') { g.held.mx = L[0]; g.held.my = -L[1]; return; } return; } } for (const [i, on] of edge) on ? press(i) : lift(i); if (P.menu || layer()) return;
   if (I.wheelOn) { const q = R[2] > .3 ? R : L; if (q[2] > .3) I.wheelAim(q[0], q[1]); g.held.mx = g.held.my = 0; return; }
   /* walking: how far the stick is pushed is how fast you go */
   g.held.mx = L[0]; g.held.my = -L[1]; if (P.sprint && (L[2] < .35 || -L[1] < .15)) P.sprint = false; g.held.autoSprint = P.sprint; turn(g, dt); };

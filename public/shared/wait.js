@@ -29,14 +29,14 @@ M.startWait = function () { const W = this.map.wait; if (!W) return; this.w.pen 
   for (const g of W.guns) this.stock.push({ kind: 'w', k: g.k, r: 1 + (g.k.length % 3), n: 1, mag: WEAPONS[g.k].mag, x: g.x, y: y(g.x, g.z), z: g.z }); for (const g of W.items) this.stock.push({ kind: 'i', k: g.k, r: ITEMS[g.k].r, n: ITEMS[g.k].drop, x: g.x, y: y(g.x, g.z), z: g.z });
   for (const s of this.stock) this.restock(s); W.chests.forEach((c, i) => { const id = 5001 + i; this.chests.set(id, { id, x: c[0], y: y(c[0], c[1]), z: c[1], r: c[2], type: 1, open: 0, wait: 1 }); });
   W.targets.forEach((t, i) => { const b = this.addBot({ name: 'Target ' + (i + 1), dummy: i % 2 ? 'move' : 'still', npc: 'target' }); b.home = [t[0], t[1]]; b.x = t[0]; b.z = t[1]; b.y = y(t[0], t[1]); b.yaw = Math.PI; b.inv = [null, null, null, null, null]; b.cur = -1; b.team = -9; }); };
-M.restock = function (s) { const l = this.putLoot({ kind: s.kind, k: s.k, r: s.r, n: s.n, mag: s.mag || 0, id: this.nloot++, x: s.x, y: s.y, z: s.z, t: this.t, wait: 1, stock: s }); this.all(this.lev(l)); };
+M.restock = function (s) { const l = this.putLoot({ kind: s.kind, k: s.k, r: s.r, n: s.n, mag: s.mag || 0, id: this.nloot++, x: s.x, y: s.y, z: s.z, t: this.t, wait: 1, stock: s }); this.sayLoot(l); };
 /* materials and ammo to practise with */
 M.waitKit = function (p) { for (const k of AIDS) p.ammo[k] = 200; for (const k of MATS) p.mats[k] = DZ.MATCAP; p.hp = 100; p.sh = 0; p.dirty = true; };
 
 /* The waiting time is over. The server throws everything away and every player begins the match with a pickaxe and nothing else. Accounts, outfits, emotes and settings are not touched. */
 M.endWait = function () {
   this.w.pen = null; this.stock = null; this.later = []; for (const o of this.projs) this.all(['ex', o.id, r2(o.x), r2(o.y), r2(o.z), 0, 0]); this.projs = [];
-  for (const l of [...this.loot.values()]) if (l.wait || l.id >= this.nbase) this.takeLoot(l); for (const c of [...this.chests.values()]) if (c.wait) { this.chests.delete(c.id); this.all(['cx', c.id]); } this.clearBuilds();
+  for (const l of [...this.loot.values()]) if (l.wait || l.id >= this.nbase) this.takeLoot(l); for (const c of [...this.chests.values()]) if (c.wait) { this.know('kC', c.id, ['cx', c.id], true); this.chests.delete(c.id); } this.clearBuilds();
   for (const p of [...this.players.values()]) if (p.npc) { this.players.delete(p.id); this.all(['Q', p.id]); }
   for (const p of this.players.values()) this.freshStart(p); };
 M.freshStart = function (p) { const b = DZ.newBody(p.x, p.y, p.z); delete b.yaw; delete b.pitch; Object.assign(p, b, { hp: 100, sh: 0, alive: true, kn: false, inv: [null, null, null, null, null], cur: -1, ms: 0, cd: .3, rel: 0, bloom: 0, burst: 0, bt: 0, use: 0, useHold: false, fh: true, jh: true, em: '', rev: 0, revT: 0, knBy: 0, killer: 0, hitBy: 0, hitT: -99, wk: null, god: false, ads: false, bld: false, btok: 12, etok: 12, q: [], hist: [], ft: this.t, place: 0, res: null, dirty: true });
@@ -50,8 +50,8 @@ M.shiftPiece = function (p) { if (p.world && !this.w.pieces.has(p.id)) for (cons
 /* a thing that has lost what it was fixed to */
 M.dropProp = function (i) { const o = this.w.props[i]; if (o ? o.gone : this.lost && this.lost.has(i)) return; if (o) { this.w.removeProp(o); for (const b of o.sol) this.shiftAt(b.x0, b.z0, b.x1, b.z1); } else (this.lost = this.lost || new Set()).add(i); this.goneProps.push(i); this.all(['px', i]); };
 M.settleLoot = function () { const S = this.shifts; if (!S || !S.length) return; this.shifts = null; const seen = new Set(), w = this.w; for (const b of S) { for (let i = Math.floor(b[0] / 8); i <= Math.floor(b[2] / 8); i++) for (let j = Math.floor(b[1] / 8); j <= Math.floor(b[3] / 8); j++) { const c = this.cells.get(i * 4096 + j); if (c) for (const l of c) if (!seen.has(l) && l.x >= b[0] && l.x <= b[2] && l.z >= b[1] && l.z <= b[3]) seen.add(l); }
-      for (const c of this.chests.values()) if (!c.open && !(c.type === 2 && this.t < c.lands) && c.x >= b[0] && c.x <= b[2] && c.z >= b[1] && c.z <= b[3]) { const g = DZ.restY(w, c.x, c.z, c.y); if (Math.abs(g - c.y) > .05) { c.y = g; this.all(['cm', c.id, r2(g)]); } } }
+      for (const c of this.chests.values()) if (!c.open && !(c.type === 2 && this.t < c.lands) && c.x >= b[0] && c.x <= b[2] && c.z >= b[1] && c.z <= b[3]) { const g = DZ.restY(w, c.x, c.z, c.y); if (Math.abs(g - c.y) > .05) { c.y = g; if (c.type === 2) this.all(['cm', c.id, r2(g)]); else this.know('kC', c.id, ['cm', c.id, r2(g)]); } } }
   for (const l of seen) { let x = l.x, z = l.z; let g = DZ.restY(w, x, z, l.y); for (const s of w.near(x - .1, z - .1, x + .1, z + .1)) if (!s.t && s.y0 < l.y + .3 && s.y1 > l.y + .5) { /* a wall went up right here: move out to its nearer side */ const o = [[x - s.x0, s.x0 - .38, z], [s.x1 - x, s.x1 + .38, z], [z - s.z0, x, s.z0 - .38], [s.z1 - z, x, s.z1 + .38]].sort((a, b) => a[0] - b[0])[0]; x = o[1]; z = o[2]; g = DZ.restY(w, x, z, l.y); break; }
-    if (Math.abs(g - l.y) < .05 && x === l.x && z === l.z) continue; if (x !== l.x || z !== l.z) { this.cells.get(l.ck).delete(l); l.x = x; l.z = z; this.putLoot(l); } l.y = g; this.all(['lm', l.id, r2(x), r2(g), r2(z)]); } };
+    if (Math.abs(g - l.y) < .05 && x === l.x && z === l.z) continue; if (x !== l.x || z !== l.z) { this.cells.get(l.ck).delete(l); l.x = x; l.z = z; this.putLoot(l); } l.y = g; this.know('kL', l.id, ['lm', l.id, r2(x), r2(g), r2(z)]); } };
 if (typeof module !== 'undefined') module.exports = DZ;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

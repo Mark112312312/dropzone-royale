@@ -16,7 +16,7 @@ v = g.evaluate('X.settings.v.video'); ok(v['aa'] == 2 and v['tex'] == 2 and v['a
 g = open_({'video': {'preset': 'Custom', 'shadows': 1, 'aa': False, 'dist': 300, 'grass': 3, 'glow': False}, 'game': {'tuned': True, 'ver': 3}})
 v = g.evaluate('X.settings.v.video'); ok(v['aa'] == 0 and v['dist'] == 300 and v['grass'] == 3 and v['glow'] is False and v['ao'] == 1, 'own choices of an older version are kept'); 
 # a match to look at
-E = g.evaluate; E("m=>{X.net.play.send({m:'play',mode:m,rules:{diff:1}})}", 'creative'); g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=120000)
+E = g.evaluate; E("m=>{X.net.play.send({m:'play',mode:m,map:m==='creative'?'plot':undefined,rules:{diff:1}})}", 'creative'); g.wait_for_function('X.game&&X.game.ready&&X.game.off!==null', timeout=120000)
 E("()=>{window.fr=n=>{for(let i=0;i<n;i++)X.main.frame(.016)};X.ui.close&&X.ui.close();fr(3)}")
 for q in ['Low', 'Medium', 'High', 'Epic']:
     E("q=>{X.settings.set('video','preset',q);fr(2)}", q); r = E("()=>{X.ren.info.autoReset=false;X.ren.info.reset();fr(1);const i=X.ren.info.render,o=[X.settings.v.video.preset,i.calls,i.triangles,X.view.shadows,X.view.ao,X.view.refl,X.view.tex,X.aa,X.view.fxaa,X.post.on];X.ren.info.autoReset=true;return o}")

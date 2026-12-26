@@ -19,14 +19,36 @@ People who have the page or the app open get the new version by themselves. Do i
 
 It is at `/owner` on your server. How to set it up, once and safely: see **OWNER-SETUP.md**.
 
-## Keep accounts when the server restarts
+## Accounts when the server restarts
 
-Railway throws away the server's files with every new version, unless the service has a volume. Accounts, friends, levels, Drop Coins, gifts, Battle Pass progress, opened Dropmas presents **and your owner account** live in those files. To keep them:
+Your service has a volume at `/data`, so accounts, friends, levels, Drop Coins, Hype, crowns, gifts and your owner account stay when a new version starts. Nothing to do. Do not delete the volume on Railway: everything is on it.
 
-1. Open your project on https://railway.com, right-click the empty background, choose the option to create a **Volume**, and pick the service `dropzone-royale1`.
-2. As the mount path, type `/data`, confirm, and press **Deploy** if Railway asks. The server restarts once.
+## Voice chat: a relay (optional)
 
-You only do this one time. Nothing else needs to change.
+Voice chat works without any setting. The sound goes directly from player to player. That has two limits:
+
+- Some networks (schools, some phones and routers) do not allow direct connections. Those players see "no connection" next to the name under Settings > Voice and hear nothing.
+- A direct connection lets the other computer see your internet address.
+
+A **relay** (TURN server) solves both. It is a second small server and usually costs money, because all the sound passes through it. The game's place on Railway cannot do this job: Railway's public addresses carry web and TCP traffic, and a relay needs UDP. Ways to get one:
+
+1. Rent a small Linux server and install **coturn**. In its settings file (`/etc/turnserver.conf`) you need:
+   ```
+   listening-port=3478
+   fingerprint
+   use-auth-secret
+   static-auth-secret=A-LONG-RANDOM-TEXT
+   realm=YOUR-RELAY-ADDRESS
+   ```
+   Open port 3478 (TCP and UDP) and the UDP ports 49152 to 65535 in its firewall.
+2. Or use a TURN provider that supports a **shared secret** (often called "static auth secret" or "TURN REST API").
+
+Then add two variables to `dropzone-royale1` on Railway:
+
+- `TURN_URLS` = `turn:YOUR-RELAY-ADDRESS:3478`
+- `TURN_SECRET` = the same long random text
+
+The secret stays on the server. Players only get passwords that end after six hours. With a relay in place, strangers in a team always talk through it, so they never see each other's address. Friends and parties still connect directly when they can.
 
 ## Switch Dropmas on or off
 
